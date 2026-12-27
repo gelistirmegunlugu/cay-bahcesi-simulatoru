@@ -23,7 +23,7 @@ Oyun http://localhost:5188 adresinde açılır. Yayın sürümü için `npm run 
 - **Havalı tüfek poligonu:** 10 atış, 7 ve üstü isabete 1 jeton hediye.
 - **Su balonu:** balonun içinde suda yürüme, denge kaybedince düşme.
 - **Mini ATV ve akülü araba:** patika kenarındaki durakta görevli, çocukları sırayla bindirir; patikada bir tur atarlar. Jetonla siz de sürebilirsiniz. Araç turdaysa görevliden isteyin, tur bitince ayırır.
-- **Çay servisi:** semaverden dem ve su doldurma, masalara götürme, bahşiş. Çay isteyen müşterinin başında ışıklı nokta yanar.
+- **Çay servisi:** semaverden dem ve su doldurma, masalara götürme, bahşiş. Çay isteyen müşterinin başında ışıklı nokta yanar. Müşteri çaya yorum yapınca siz de lafı yapıştırırsınız.
 - **Çamlar:** altında dolaşırken çam sakızı damlar. İlk tepsiyi verip gişeye dönünce dondurmacı uyarır; merak edip gişenin arkasına yürürseniz sakız hemen damlar.
 - **Vakit:** öğle, ikindi, akşam. Akşam olunca her masanın kendi lambası yanar.
 

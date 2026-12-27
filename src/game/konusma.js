@@ -1,6 +1,6 @@
 // Karakterlerin sesli replikleri. Her replik public/sesler/soz/<kim><no>.mp3 dosyasıdır; aşağıdaki sıra dosya numarasıyla aynıdır.
 export const REPLIK = {
-  ben: ['Amca, ben de çarpışan arabalara binmek istiyorum ama param yok. Ne yapabilirim?', 'Aha, babağan ana!', 'Aha babağan ana, yine damladı!', 'Aha babağan ana, çam sakızı!', 'Dur bir ya, bir bakalım oraya.', 'Aha babağan ana! Çam sakızı damladı! Adamı dinlemedik, iyi mi ettik?'],
+  ben: ['Amca, ben de çarpışan arabalara binmek istiyorum ama param yok. Ne yapabilirim?', 'Aha, babağan ana!', 'Aha babağan ana, yine damladı!', 'Aha babağan ana, çam sakızı!', 'Dur bir ya, bir bakalım oraya.', 'Aha babağan ana! Çam sakızı damladı! Adamı dinlemedik, iyi mi ettik?', 'Afiyet olsun, şifa olsun!', 'Afiyet olsun! Bahşişi de unutmayalım ha!', 'Tavşan duymasın, afiyet olsun!', 'E, bu işin ustası benim artık!', 'Oh, afiyet bal şeker olsun!', 'Sizin içiniz ısındı, benim de cebim ısındı!', 'Açık değil o, manzara görünsün diye!', 'Demi parayla, suyu bedava!', 'İki şeker atın, bir şeyciği kalmaz!', 'Bu gece uyku yok size, afiyet olsun!', 'E, siz de paşa gibi oturuyorsunuz!', 'Paşalara layık çay, afiyet olsun!'],
   gise: ['Buyur evladım, iyi eğlenceler.', 'Al bakalım jetonunu.', 'Arabaları hor kullanma ha!', 'Paran bitti evlat. Önce elindeki jetonları harca, keyfine bak.', 'Paran kalmamış evlat. Çay servisine yardım et, harçlığını çıkar.', 'Bahçenin tadını çıkardın! 50 ₺ harçlık senden.', 'Gel evladım gel, jetonlar burada!', 'Hoş geldin evladım, hoş geldin!', 'Bizim zamanımızda jeton yirmi beş kuruştu.', 'Müşterilere çay dağıtırsan kazandığın paralarla jeton alabilirsin yeğenim.'],
   cocuk: ['Abi çekil, geçiyoruz!', 'Çekil çekil, frenim tutmuyor!', 'Yol ver abi, yol ver!', 'Abla bak, ben sürüyorum!', 'Yaşasın, daha hızlı!', 'Bir tur daha, ne olur!', 'Anne bana bak!', 'Sıra bende, sıra bende!', 'Baba, ben de çarpışan arabaya bineceğim!'],
   cayci: ['Semaverden doldur, isteyen masaya götür. Bahşiş senin.', 'Para yetişmedi be evlat.', 'Buyur, kaymaklı, çilekli, çikolatalı!', 'Jetonlar bitti mi evlat? Gel, gişeden bardakları al, çay dağıt. Bahşişinle yine jeton alırsın.', 'Çaylar taze, çaylar!', 'Tavşan kanı çay, yeni demlendi!', 'Dondurma var, dondurma!', 'Aman! Gişenin arkasındaki çam ağaçlarının altında dolaşma, çam sakızı damlar!'],
@@ -12,6 +12,8 @@ export const REPLIK = {
   kiz: ['Çekirdek var mı, çekirdek?', 'Şuraya bak, ne kadar tatlı!', 'Hadi bir fotoğraf çekilelim.', 'Valla ben de bineceğim o arabalara.', 'Akşam serin oluyor, hırkanı giy.', 'Sen çayı kaç şekerli içiyordun?', 'Çaydan sonra dondurma da alalım mı?', 'Burası hiç değişmemiş ya.'],
   adam: ['E, anlat bakalım, işler nasıl?', 'Bu sene üzüm bol olacak, bol.', 'Yok artık, olur mu öyle şey!', 'Maç kaç kaç bitti ya?', 'Hesaplar benden bugün, itiraz yok.', 'İki şekerli, unuttun mu?', 'Alalım tabii, benimki çilekli olsun.', 'Değişmesin de zaten, böyle güzel.'],
 };
+// Masanın çay yorumuna (bey ve hanim 6-11) oyuncunun cevapları: her yoruma iki laf, sırayla söylenir.
+export const CEVAP = { 6: [6, 7], 7: [8, 9], 8: [10, 11], 9: [12, 13], 10: [14, 15], 11: [16, 17] };
 // Masadaki sohbetler: tek laf ya da soru ve cevabı. İlk liste karı koca masaları, ikincisi gençler.
 const tek = (kim, ...l) => l.map(n => [[kim, n]]), KOLTUK = { bey: 0, adam: 0, hanim: 1, kiz: 1, cocuk: 2 };
 const SOHBET = [

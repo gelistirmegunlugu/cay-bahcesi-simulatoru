@@ -3,7 +3,7 @@ import { yaziTipleri } from './core/yazitipi.js';
 import { malzemeKur, M } from './core/malzeme.js';
 import { Ortam, VAKITLER } from './core/ortam.js';
 import { Ses } from './core/ses.js';
-import { Konusma, REPLIK } from './game/konusma.js';
+import { Konusma, REPLIK, CEVAP } from './game/konusma.js';
 import { Telefon } from './core/telefon.js';
 import { clamp, lerp, rng } from './core/geo.js';
 import * as Y from './world/layout.js';
@@ -36,7 +36,7 @@ let carp = []; const cev = cevreKur(S, carp, kalite); yuzde(0.42); await bek(10)
 const gise = giseKur(S, carp), sem = semaverKur(S, carp), masalar = masalarKur(S, carp); yuzde(0.5); await bek(10);
 const pol = poligonKur(S, carp), hav = havuzKur(S, carp), park = otoparkKur(S, carp), pist = pistKur(S, carp, kalite); pist.yan?.getReflectionCamera(kam).layers.set(0); yuzde(0.6); await bek(10);
 const kiv = new Kivilcim(S), dum = new Duman(S), par = new Parca(S);
-const O = { mod: 'menu', para: Y.BASLANGIC_TL, cay: false, jeton: 0, x: -10.5, z: -12.5, y: 0, yaw: 2.98, pit: 0.02, vx: 0, vz: 0, elde: null, bob: 0, adim: 0, gor3: false, sakiz: 14, sakizN: 0, cam: 0, konusT: 0, tanis: false, diyalog: false, sonra: [] };
+const O = { mod: 'menu', para: Y.BASLANGIC_TL, cay: false, jeton: 0, x: -10.5, z: -12.5, y: 0, yaw: 2.98, pit: 0.02, vx: 0, vz: 0, elde: null, bob: 0, adim: 0, gor3: false, sakiz: 14, sakizN: 0, cevapN: {}, cam: 0, konusT: 0, tanis: false, diyalog: false, sonra: [] };
 const T = {}; let nisan = false;
 const alan = new CarpisanAlan(S, kiv, ses, { bitti: (icinde) => { if (icinde) konus('Seans bitti! <b>E</b> ile in, <b>F</b> ile bir jeton daha at.'); } });
 const su = new SuBalonu(S, ses, dum, kalite); su.dustu = () => { konus('Hooop! Dengeni kaybettin.'); agiz.soyle('havuz', 3, KIM.havuz[1](), { bekle: 0.9 }); };
@@ -85,7 +85,9 @@ function camUyar() {
 function konus(m, kim) { $('soz').innerHTML = (kim ? `<b>${kim}:</b> ` : '') + m; $('soz').classList.add('ac'); O.konusan = kim; O.konusT = 2.6 + m.length * 0.045; }
 // sesli replik: yazısı ve kaydı birlikte, süresini döndürür. yer: null ise kulağının dibinden (uzaktan seslenen için), on/son: yalnız yazıda görünen ek
 function soyle(kim, no, { yer = KIM[kim][1]?.(), on = '', son = '', bekle } = {}) { konus(on + REPLIK[kim][no] + son, KIM[kim][0]); const s = agiz.soyle(kim, no, yer, { bekle }); O.konusT = Math.max(O.konusT, s + 0.8); return s || 1.5 + REPLIK[kim][no].length * 0.05; }
-function misafirDer(a, no, o = {}) { const p = a.u[a.kim === 'bey' ? 0 : 1].k.grup.position; soyle(a.kim, no, { yer: { x: p.x, y: 1.15, z: p.z }, ...o }); }
+function misafirDer(a, no, o = {}) { const p = a.u[a.kim === 'bey' ? 0 : 1].k.grup.position; return soyle(a.kim, no, { yer: { x: p.x, y: 1.15, z: p.z }, ...o }); }
+// çay yorumu bitince (sn sonra) oyuncu lafı yapıştırır; araya başka söz girdiyse ya da masadan uzaklaştıysa susar
+function cayCevap(a, no, sn) { sonra(sn + 0.4, () => { if (O.mod !== 'yuru' || O.diyalog || agiz.onemli > 0 || O.konusan !== KIM[a.kim][0] || Math.hypot(O.x - a.masa.x, O.z - a.masa.z) > 10) return; const n = O.cevapN[no] = (O.cevapN[no] ?? Math.floor(Math.random() * 2)) + 1; soyle('ben', CEVAP[no][n % 2]); }); }
 function cuzdan() { $('para').textContent = Y.tl(O.para); $('jeton').textContent = O.jeton; }
 const karart = async (f) => { $('karart').style.opacity = 1; await bek(230); f(); await bek(60); $('karart').style.opacity = 0; };
 const jetonVar = () => { if (O.jeton > 0) { O.jeton--; cuzdan(); ses.cal('para', { hacim: 0.35, hiz: 1.3 }); return true; } konus(O.para >= Y.JETON_TL ? `Jetonun yok. Gişeden al, tanesi ${Y.JETON_TL} ₺.` : O.tanis ? `Jetonun yok. Çay dağıt, ${Y.JETON_TL} ₺ biriktirip gişeden al.` : 'Jetonun da paran da yok. Gişedeki amcayla konuş.'); ses.cal('tahta', { hacim: 0.3 }); return false; };
@@ -102,7 +104,7 @@ function adaylar() {
   const p2 = []; if (O.elde !== 'dolu' && O.elde !== 'bos') p2.push(['E', 'Boş bardakları al (çay servisi)', () => { cayBasla(); elde('bos'); ses.cal('bardak', { hacim: 0.6 }); setTimeout(() => ses.cal('bardak', { hacim: 0.4 }), 140); if (!O.tarif) { O.tarif = true; soyle('cayci', 0); } }]); else p2.push(['E', 'Tepsiyi geri ver', () => { elde(null); ses.cal('bardak', { hacim: 0.5 }); }]); if (!O.elde) p2.push(['F', `Dondurma al (${Y.tl(Y.DONDURMA_TL)})`, () => { if (O.para < Y.DONDURMA_TL) return soyle('cayci', 1); O.para -= Y.DONDURMA_TL; cuzdan(); O.yala = 0; elde('dondurma'); ses.cal('para', { hacim: 0.5 }); soyle('cayci', 2, { son: ' Yemek için sol tıkla.' }); }]); if (!O.diyalog) e(gise.pencere2, 2.2, ...p2);
   e(gise.kapi, 1.7, ['E', gise.kapiAcik() ? 'Kapıyı kapat' : 'Kapıyı aç', () => { gise.kapiDegis(); ses.cal('kapi', { pos: gise.kapi, hacim: 0.7 }); }]);
   if (O.elde === 'bos') e(sem.konum, 3.0, ['E', 'Çayları doldur', () => demBasla()]); else if (!O.elde) e(sem.konum, 2.6, ['E', 'Semaverin önünde ısın', () => konus(['Oooh, mis gibi çam odunu kokuyor.', 'Kazan fokur fokur kaynıyor.', 'Dibine kadar demlenmiş.'][Math.floor(Math.random() * 3)])]);
-  const a = mis.isteyen(O.x, O.z); if (a) e(V3(a.masa.x, 0.9, a.masa.z), 2.8, ['E', O.elde === 'dolu' ? `${a.u.length} çay ver` : 'Çay istiyorlar (tepsi al, semaverden doldur)', () => { if (O.elde !== 'dolu') return misafirDer(a, a.no); const s = mis.servis(a, O.kal), b = (a.u.length + Math.round(O.kal * 3)) * Y.CAY_TL; O.para += b; cuzdan(); elde(null); ses.cal('para', { hacim: 0.6 }); gorev('cay'); O.cam ||= 1; misafirDer(a, s, { son: ` (+${Y.tl(b)})`, bekle: 0.5 }); }]);
+  const a = mis.isteyen(O.x, O.z); if (a) e(V3(a.masa.x, 0.9, a.masa.z), 2.8, ['E', O.elde === 'dolu' ? `${a.u.length} çay ver` : 'Çay istiyorlar (tepsi al, semaverden doldur)', () => { if (O.elde !== 'dolu') return misafirDer(a, a.no); const s = mis.servis(a, O.kal), b = (a.u.length + Math.round(O.kal * 3)) * Y.CAY_TL; O.para += b; cuzdan(); elde(null); ses.cal('para', { hacim: 0.6 }); gorev('cay'); O.cam ||= 1; cayCevap(a, s, misafirDer(a, s, { son: ` (+${Y.tl(b)})`, bekle: 0.5 })); }]);
   if (Y.icinde(Y.PIST, O.x, O.z, 0)) { const c = alan.enYakin(O.x, O.z); if (c) e(V3(c.x, 0.8, c.z), 2.4, ['E', 'Arabaya bin (1 jeton)', () => { if (jetonVar()) karart(() => { alan.bin(c); O.kyaw = 0; O.pit = -0.2; modGec('araba'); gorev('araba'); }); }]); }
   e(pist.kumanda, 1.7, ['E', `Diğer sürücüler: ${alan.surucu || 'yok'} (değiştir)`, () => surucu()], ['F', telefon.acik ? 'Telefonu kapat' : 'Telefondan müzik aç', () => telefon.degis()]);
   e(V3(pol.atici.x, 1.1, pol.atici.z), 2.1, ['E', 'Atış yap (1 jeton)', () => { if (jetonVar()) karart(() => { ati.basla(); O.x = pol.atici.x; O.z = pol.atici.z; O.yaw = Math.PI; O.pit = -0.01; modGec('atis'); }); }]);
