@@ -65,7 +65,7 @@ export function cevreKur(sahne, carp, kalite) {
   koy({ tohum: 34, h: 13.5, r: 3.9, rt: 0.33, taban: 3.5, sik: 1.1 }, Y.GISE_CAMLARI[1].x, Y.GISE_CAMLARI[1].z, 0.46);
   koy({ tohum: 51, h: 13, r: 5.2, rt: 0.36, taban: 3.0, sik: 1 }, 55.6, -9, 0.5); koy({ tohum: 63, h: 13.5, r: 3.8, rt: 0.32, taban: 2.8, sik: 1.1 }, 38.6, 15.8, 0.45); koy({ tohum: 77, h: 9.5, r: 3.2, rt: 0.24, taban: 1.9, sik: 1.1 }, 30.6, 14.6, 0.35);
   const ortaCam = sedirGeo({ tohum: 3, h: 12, r: 3.8, rt: 0.27, taban: 2.4, sik: 0.7, kart: 1.35 }), ys = [], yk = [], yc = [];
-  for (const [x, z, s] of [[-41, -28, 1], [-26, -29.3, 1.05], [-8.5, -29, 0.95], [-41, 0, 1], [-40, 13, 1.15], [-26, 13, 1], [-33, 9, 0.85], [-14, 14.5, 1.05]]) { yc.push([x, -0.05, z, s, r() * 6]); carp.push({ x, z, r: 0.35 }); }
+  for (const [x, z, s] of [[-41, -28, 1], [-26, -29.3, 1.05], [-8.5, -29, 0.95], [-41, 0, 1], [-40, 13, 1.15], [-26, 13, 1], [-33, 9, 0.85], [Y.GISE_CAMLARI[2].x, Y.GISE_CAMLARI[2].z, 1.05]]) { yc.push([x, -0.05, z, s, r() * 6]); carp.push({ x, z, r: 0.35 }); }
   agacSuru(sahne, ortaCam, M.ibre, yc, true);
   for (let i = 0; i < 90; i++) { const a = r() * 6.283, R = r.r(62, 130), x = Math.cos(a) * R * 1.1, z = Math.sin(a) * R - 5; if (z < -30 && z > -52 || (x > 40 && z > -20)) continue; (r() < 0.4 ? yk : ys).push([x, -0.1, z, r.r(0.9, 1.7), r() * 6]); }
   for (let x = -100; x < 110; x += r.r(3.2, 4.4)) yk.push([x, -0.1, 33 + r.r(-0.6, 0.6), r.r(1.1, 1.5), r() * 6]);

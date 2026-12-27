@@ -28,7 +28,7 @@ export const KALDIRIM = { z0: -36.5, z1: -31.6 };                  // kuzeydeki 
 export const DUVAR = { z: 19.4, x0: 23.5, tas: 39.5, x1: 54.5 };   // beton bina + taş duvar
 
 export const DEV_CAM = { x: 16.2, z: -21.5 };
-export const GISE_CAMLARI = [{ x: -20.6, z: 4.6 }, { x: -5.4, z: 4.4 }];
+export const GISE_CAMLARI = [{ x: -20.6, z: 4.6 }, { x: -5.4, z: 4.4 }, { x: -14, z: 14.5 }]; // iki yanı ve tam arkası
 
 // 6-7-8 ve artırılmış misafir masaları
 export const MASALAR = [
