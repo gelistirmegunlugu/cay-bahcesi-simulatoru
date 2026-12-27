@@ -34,7 +34,7 @@ export function cevreKur(sahne, carp, kalite) {
   const pk = Y.PARKE;
   bordur(TT, hat([pk.x0, pk.z0], [-13.5, pk.z0]), r); bordur(TT, hat([-10.9, pk.z0], [pk.x1, pk.z0]), r); bordur(TT, hat([pk.x0, pk.z0], [pk.x0, pk.z1]), r); bordur(TT, hat([pk.x1, pk.z0], [pk.x1, -3.4]), r); bordur(TT, hat([pk.x0, pk.z1], [Y.GISE.x0, pk.z1]), r); bordur(TT, hat([Y.GISE.x1, pk.z1], [-5.2, pk.z1]), r);
   // patika
-  E('plak', serit(Y.patikaEgri, Y.PATIKA_W, 0.004)); for (const b of Y.BAGLANTI) duz('plak', b, b === Y.BAGLANTI[0] ? 0.001 : 0.002);
+  E('mozaik', serit(Y.patikaEgri, Y.PATIKA_W, 0.004)); for (const b of Y.BAGLANTI) duz('mozaik', b, b === Y.BAGLANTI[0] ? 0.001 : 0.002);
   const kenar = (s, atla) => { let seg = []; const segs = []; for (const [i, p] of Y.patikaNoktalar.entries()) { const t = Y.patikaEgri.getTangentAt(i / 160), x = p.x - t.z * s * Y.PATIKA_W / 2, z = p.z + t.x * s * Y.PATIKA_W / 2; if (atla(x, z)) { if (seg.length > 2) segs.push(seg); seg = []; } else if (i % 4 === 0) seg.push(V(x, z)); } if (seg.length > 2) segs.push(seg); segs.forEach(q => bordur(TT, q, r)); };
   kenar(1, (x, z) => x > -13.7 && x < -10.7 && z > -19); kenar(-1, () => false);
   // otopark, caddeden iniş, kaldırım ve cadde

@@ -2,6 +2,10 @@
 
 Tokat'ta, çocukluğun geçtiği bir çay bahçesinin tarayıcıda gezilebilen 3B hâli. Three.js ve Vite ile yazıldı.
 
+**Oyna:** https://gelistirmegunlugu.github.io/cay-bahcesi-simulatoru/
+
+Klavye ve fare gerekir, telefonda oynanmaz.
+
 ## Çalıştırma
 
 ```bash

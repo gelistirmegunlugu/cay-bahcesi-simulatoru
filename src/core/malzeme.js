@@ -8,7 +8,7 @@ const v2 = (a) => new THREE.Vector2(a, a);
 
 export function malzemeKur() {
   S('parke', { ...D.parkeDoku(), roughness: 1 });
-  S('plak', { ...D.plakDoku(), roughness: 1 });
+  S('mozaik', { ...D.mozaikDoku(), roughness: 1 });
   S('ahsap', { ...D.ahsapDoku(150, 92, 50, { tahta: 6, metre: 1.02 }), roughness: 1 });          // gişe lambrisi
   S('kereste', { ...D.ahsapDoku(172, 118, 70, { tahta: 4, derz: false, metre: 0.9 }), roughness: 1 });
   S('masaTahta', { ...D.ahsapDoku(186, 128, 74, { tahta: 6, metre: 0.9, vernik: 0.42 }), roughness: 1 });

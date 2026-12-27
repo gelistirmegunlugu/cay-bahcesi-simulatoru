@@ -69,16 +69,37 @@ export const parkeDoku = () => doku((u, v, o) => {
   o.p = lerp(0.98, 0.72 + f * 0.2, derz);
 }, { boy: 1024, metre: 1.8, kuvvet: 3.2 });
 
-// Patika: düz plak karo (40x40, içi 4x4 kareli klasik kaldırım plağı)
-export const plakDoku = () => doku((u, v, o) => {
-  const n = 4, x = u * n, y = v * n, cx = Math.floor(x), cy = Math.floor(y), fx = x - cx, fy = y - cy;
-  const e = Math.min(fx, 1 - fx, fy, 1 - fy), d1 = smooth(0.006, 0.02, e);
-  const sx = fx * 4 % 1, sy = fy * 4 % 1, ic = Math.min(sx, 1 - sx, sy, 1 - sy), d2 = smooth(0.02, 0.09, ic);
-  const id = hash(cx + 3, cy + 9), f = n3(u * 4, v * 4), m = n2(u * 2, v * 2), b = n1(u, v);
-  o.h = d1 * 0.7 + d2 * 0.16 + f * 0.05 + id * 0.05;
-  const k = (0.84 + id * 0.18 + (m - 0.5) * 0.28 + (f - 0.5) * 0.45) * (0.86 + d2 * 0.14) * (0.45 + d1 * 0.55), sari = (cx + cy) % 2;
-  renk(o, sari ? 196 : 172, sari ? 178 : 166, sari ? 142 : 154, k); o.p = 0.74 + f * 0.18 + (b > 0.6 ? 0.06 : 0);
-}, { boy: 1024, metre: 1.6, kuvvet: 2.4 });
+// Patika: dökme mozaik (terrazzo) — gri harç içinde sık beyaz/krem mermer kırığı, seyrek siyah, kiremit ve hardal taş
+// Taşlar ağırlıklı Voronoi hücreleridir; ızgara sarmalı olduğu için doku dikişsiz döşenir.
+const kirikAg = (n, seed, agirlik) => {
+  const r = rng(seed), X = new Float32Array(n * n), Y = new Float32Array(n * n), W = new Float32Array(n * n), D = new Float32Array(25), PX = new Float32Array(25), PY = new Float32Array(25);
+  for (let i = 0; i < n * n; i++) { X[i] = r(); Y[i] = r(); W[i] = r() ** 3 * agirlik; }
+  const s = { id: 0, e: 0 }; // id: taş no, e: taş kenarına uzaklık (hücre birimi)
+  return (u, v) => {
+    const x = u * n, y = v * n, cx = Math.floor(x), cy = Math.floor(y); let k = 0, en = 1e9, b = 0;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++, k++) {
+      const q = ((cy + j + n) % n) * n + (cx + i + n) % n, px = cx + i + X[q], py = cy + j + Y[q], d = (px - x) ** 2 + (py - y) ** 2 - W[q];
+      PX[k] = px; PY[k] = py; D[k] = d; if (d < en) { en = d; b = k; s.id = q; }
+    }
+    let e = 1e9; for (k = 0; k < 25; k++) if (k !== b) { const t = (D[k] - en) / (2 * Math.hypot(PX[k] - PX[b], PY[k] - PY[b]) + 1e-6); if (t < e) e = t; }
+    s.e = e; return s;
+  };
+};
+const MERMER = [[233, 229, 219], [226, 217, 199], [214, 211, 205], [238, 235, 228], [219, 203, 178]], SIYAH = [50, 54, 53], KIREMIT = [164, 70, 48], HARDAL = [204, 152, 88];
+export const mozaikDoku = () => {
+  const iri = kirikAg(104, 61, 1.1), ince = kirikAg(250, 83, 0.6);
+  return doku((u, v, o) => {
+    const f = n3(u * 4, v * 4), m = n2(u * 2, v * 2), b = n1(u, v), kir = smooth(0.46, 0.68, b * 0.7 + m * 0.3);
+    const uu = u + (f - 0.5) * 0.0034, vv = v + (n3(v * 4 + 0.3, u * 4) - 0.5) * 0.0034;
+    let t = iri(uu, vv), id = t.id, e = t.e / 104, ufak = false;
+    if (hash(id, 1) < 0.3) { t = ince(uu, vv); id = t.id + 20000; e = t.e / 250; ufak = true; } // iri taş düşmeyen yer: ince kırık dolgu
+    const tas = ufak && hash(id, 1) < 0.25 ? 0 : smooth(0.0003, 0.0010, e - hash(id, 4) ** 2 * (ufak ? 0.0005 : 0.0014)), s = hash(id, 2), ton = hash(id, 3);
+    const c = s < 0.02 ? SIYAH : s < 0.031 ? KIREMIT : s < 0.036 ? HARDAL : MERMER[Math.floor(ton * 5)];
+    const k = 0.74 + hash(id, 5) * 0.2 + (f - 0.5) * 0.18 - kir * 0.06, h = 0.8 + (f - 0.5) * 0.5 + (m - 0.5) * 0.25;
+    o.r = lerp(lerp(92, 118, kir) * h, c[0] * k, tas); o.g = lerp(lerp(89, 99, kir) * h, c[1] * k * (1 - kir * 0.05), tas); o.b = lerp(lerp(87, 82, kir) * h, c[2] * k * (1 - kir * 0.12), tas);
+    o.h = tas * 0.22 + f * 0.05; o.p = lerp(0.8, 0.44 + ton * 0.1, tas) + kir * 0.1; // silinmiş taş hafif parlar, harç mat kalır
+  }, { boy: 1536, metre: 1.6, kuvvet: 1.1 });
+};
 
 export const ahsapDoku = (r, g, b, { tahta = 6, derz = true, metre = 1.2, eski = 0.5, vernik = 0.62 } = {}) => doku((u, v, o) => {
   const y = v * tahta, i = Math.floor(y), f = y - i, id = hash(i, 5);
