@@ -1,7 +1,7 @@
 // Kroki -> dünya koordinatları (metre). x: sağ (doğu), z: aşağı (güney).
 import * as THREE from 'three';
 
-export const JETON_TL = 3, BASLANGIC_TL = 0, CAY_TL = 0.25; // cep boş başlar, jeton parası çay servisinden çıkar
+export const JETON_TL = 3, BASLANGIC_TL = 0, CAY_TL = 0.25, DONDURMA_TL = 0.5; // cep boş başlar, jeton parası çay servisinden çıkar
 export const tl = (v) => `${Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',')} ₺`;
 
 export const DUNYA = { x0: -52, x1: 56, z0: -44, z1: 30 };

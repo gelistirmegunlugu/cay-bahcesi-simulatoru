@@ -70,15 +70,17 @@ function gorev(k) { if (tamam.has(k)) return; tamam.add(k); gorevCiz(); if (tama
 function cayBasla() { if (O.cay) return; O.cay = true; mis.cayBasla(); gorevCiz(); }
 // oyun saatiyle sn sonra f
 const sonra = (sn, f) => O.sonra.push({ sn, f });
+// karşılıklı konuşma: bitene kadar arka sesler kısılır, pist zil çalmaz, gişede başka iş yapılmaz
+function diyalog(v) { O.diyalog = v; ses.arkaKis(v); alan.konusma(v); }
 // açılış: cep boş, derdini gişeci amcaya anlatır, amca çay servisini önerir
 function tanis() {
-  if (O.diyalog) return; O.diyalog = true;
-  sonra(soyle('ben', 0) + 0.3, () => sonra(soyle('gise', 9) + 0.6, () => { O.diyalog = false; O.tanis = true; gorev('amca'); cayBasla(); gorevCiz(); konus('Sağdaki pencereden boş bardakları al, semaverden doldur, ışık yanan masaya götür.'); agiz.ara = O.konusT; }));
+  if (O.diyalog) return; diyalog(true);
+  sonra(soyle('ben', 0) + 0.3, () => sonra(soyle('gise', 9) + 0.6, () => { diyalog(false); O.tanis = true; gorev('amca'); cayBasla(); gorevCiz(); konus('Sağdaki pencereden boş bardakları al, semaverden doldur, ışık yanan masaya götür.'); agiz.ara = O.konusT; }));
 }
-// çam sakızı sahnesi, oyunda bir kez. O.cam: 1 ilk tepsi verildi, 2 dondurmacı uyardı ve merak edildi, 3 sakız damladı
+// çam sakızı sahnesi, oyunda bir kez. O.cam: 1 ilk tepsi verildi, 2 gişeye dönünce dondurmacı uyardı ve merak edildi, 3 sakız damladı
 function camUyar() {
-  O.diyalog = true; O.cam = 2; const p = gise.pencere2, uzakta = Math.hypot(O.x - p.x, O.z - p.z) > 12;
-  sonra(soyle('cayci', 7, uzakta ? { yer: null } : {}) + 0.3, () => sonra(soyle('ben', 4) + 0.5, () => { O.diyalog = false; konus('Gişenin arkasındaki çamların altına yürü.'); agiz.ara = O.konusT; }));
+  diyalog(true); O.cam = 2;
+  sonra(soyle('cayci', 7) + 0.3, () => sonra(soyle('ben', 4) + 0.5, () => { diyalog(false); konus('Gişenin arkasındaki çamların altına yürü.'); agiz.ara = O.konusT; }));
 }
 function konus(m, kim) { $('soz').innerHTML = (kim ? `<b>${kim}:</b> ` : '') + m; $('soz').classList.add('ac'); O.konusan = kim; O.konusT = 2.6 + m.length * 0.045; }
 // sesli replik: yazısı ve kaydı birlikte, süresini döndürür. yer: null ise kulağının dibinden (uzaktan seslenen için), on/son: yalnız yazıda görünen ek
@@ -96,8 +98,8 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const telefon = new Telefon($('telefon'), { mesaj: (m) => konus(m), degisti: (v) => { pist.telefonIsik(telefon.acik); if (v !== undefined) ses.cal('tahta', { hacim: 0.25, hiz: 1.8 }); if (v && telefon.sira < 0) konus('Şarkı seç: <b>1</b>, <b>2</b> veya <b>3</b>.'); } });
 function adaylar() {
   const L = [], e = (p, r, ...s) => L.push({ p, r, s });
-  if (!O.tanis) { if (!O.diyalog) e(gise.pencere1, 2.1, ['E', 'Gişeci amcayla konuş', tanis]); } else e(gise.pencere1, 2.1, ['E', `Jeton al (${Y.JETON_TL} ₺)`, () => { if (O.para < Y.JETON_TL) return soyle('gise', O.jeton ? 3 : 4); O.para -= Y.JETON_TL; O.jeton++; O.aldi = true; cuzdan(); ses.cal('para', { hacim: 0.7 }); gorev('jeton'); soyle('gise', O.jeton % 3); }]);
-  const p2 = []; if (O.elde !== 'dolu' && O.elde !== 'bos') p2.push(['E', 'Boş bardakları al (çay servisi)', () => { cayBasla(); elde('bos'); ses.cal('bardak', { hacim: 0.6 }); setTimeout(() => ses.cal('bardak', { hacim: 0.4 }), 140); soyle('cayci', 0); }]); else p2.push(['E', 'Tepsiyi geri ver', () => { elde(null); ses.cal('bardak', { hacim: 0.5 }); }]); if (!O.elde) p2.push(['F', 'Dondurma al (8 ₺)', () => { if (O.para < 8) return soyle('cayci', 1); O.para -= 8; cuzdan(); O.yala = 0; elde('dondurma'); ses.cal('para', { hacim: 0.5 }); soyle('cayci', 2, { son: ' Yemek için sol tıkla.' }); }]); e(gise.pencere2, 2.2, ...p2);
+  if (O.diyalog) { /* söz bitmeden gişede işlem yok */ } else if (!O.tanis) e(gise.pencere1, 2.1, ['E', 'Gişeci amcayla konuş', tanis]); else e(gise.pencere1, 2.1, ['E', `Jeton al (${Y.JETON_TL} ₺)`, () => { if (O.para < Y.JETON_TL) return soyle('gise', O.jeton ? 3 : 4); O.para -= Y.JETON_TL; O.jeton++; O.aldi = true; cuzdan(); ses.cal('para', { hacim: 0.7 }); gorev('jeton'); soyle('gise', O.jeton % 3); }]);
+  const p2 = []; if (O.elde !== 'dolu' && O.elde !== 'bos') p2.push(['E', 'Boş bardakları al (çay servisi)', () => { cayBasla(); elde('bos'); ses.cal('bardak', { hacim: 0.6 }); setTimeout(() => ses.cal('bardak', { hacim: 0.4 }), 140); soyle('cayci', 0); }]); else p2.push(['E', 'Tepsiyi geri ver', () => { elde(null); ses.cal('bardak', { hacim: 0.5 }); }]); if (!O.elde) p2.push(['F', `Dondurma al (${Y.tl(Y.DONDURMA_TL)})`, () => { if (O.para < Y.DONDURMA_TL) return soyle('cayci', 1); O.para -= Y.DONDURMA_TL; cuzdan(); O.yala = 0; elde('dondurma'); ses.cal('para', { hacim: 0.5 }); soyle('cayci', 2, { son: ' Yemek için sol tıkla.' }); }]); if (!O.diyalog) e(gise.pencere2, 2.2, ...p2);
   e(gise.kapi, 1.7, ['E', gise.kapiAcik() ? 'Kapıyı kapat' : 'Kapıyı aç', () => { gise.kapiDegis(); ses.cal('kapi', { pos: gise.kapi, hacim: 0.7 }); }]);
   if (O.elde === 'bos') e(sem.konum, 3.0, ['E', 'Çayları doldur', () => demBasla()]); else if (!O.elde) e(sem.konum, 2.6, ['E', 'Semaverin önünde ısın', () => konus(['Oooh, mis gibi çam odunu kokuyor.', 'Kazan fokur fokur kaynıyor.', 'Dibine kadar demlenmiş.'][Math.floor(Math.random() * 3)])]);
   const a = mis.isteyen(O.x, O.z); if (a) e(V3(a.masa.x, 0.9, a.masa.z), 2.8, ['E', O.elde === 'dolu' ? `${a.u.length} çay ver` : 'Çay istiyorlar (tepsi al, semaverden doldur)', () => { if (O.elde !== 'dolu') return misafirDer(a, a.no); const s = mis.servis(a, O.kal), b = (a.u.length + Math.round(O.kal * 3)) * Y.CAY_TL; O.para += b; cuzdan(); elde(null); ses.cal('para', { hacim: 0.6 }); gorev('cay'); O.cam ||= 1; misafirDer(a, s, { son: ` (+${Y.tl(b)})`, bekle: 0.5 }); }]);
@@ -160,7 +162,7 @@ function guncelle(dt) {
   const t = oy += dt, m = O.mod; let fov = 70; const giris = { ileri: 0, don: 0, x: 0, z: 0 };
   const W = T.KeyW || T.ArrowUp, Ss = T.KeyS || T.ArrowDown, A = T.KeyA || T.ArrowLeft, Dd = T.KeyD || T.ArrowRight;
   if (m === 'araba' || m === 'mini') { giris.ileri = (W ? 1 : 0) - (Ss ? 0.8 : 0); O.don = (O.don || 0) + (((A ? 1 : 0) - (Dd ? 1 : 0)) - (O.don || 0)) * Math.min(1, dt * 7); giris.don = O.don; } if (m === 'balon') { const f = (W ? 1 : 0) - (Ss ? 1 : 0), s = (Dd ? 1 : 0) - (A ? 1 : 0), n = Math.hypot(f, s) || 1; giris.x = (-Math.sin(O.yaw) * f + Math.cos(O.yaw) * s) / n; giris.z = (-Math.cos(O.yaw) * f - Math.sin(O.yaw) * s) / n; giris.hizli = T.ShiftLeft; }
-  if (m === 'yuru') { yuru(dt); if (O.cam === 1 && !O.diyalog && O.konusT <= 0 && agiz.onemli <= 0) camUyar(); if (O.aldi && !O.hatir && !O.jeton && !O.elde && O.para < Y.JETON_TL && O.konusT <= 0) { O.hatir = true; soyle('cayci', 3, { yer: null }); } } if (m === 'dem') demGun(dt);
+  if (m === 'yuru') { yuru(dt); if (O.cam === 1 && !O.diyalog && agiz.onemli <= 0 && Y.icinde(Y.GISE, O.x, O.z, 2.8)) camUyar(); if (O.aldi && !O.hatir && !O.jeton && !O.elde && O.para < Y.JETON_TL && O.konusT <= 0) { O.hatir = true; soyle('cayci', 3, { yer: null }); } } if (m === 'dem') demGun(dt);
   const kp = kam.getWorldPosition(uz); alan.guncelle(dt, t, giris, kp); su.guncelle(dt, t, giris, kp); fov = ati.guncelle(dt, t, { nisan, tut: T.ShiftLeft }); mis.guncelle(dt, t, kp); isaret.guncelle(t, mis.aile); mini.guncelle(dt, t, giris, { x: kp.x, z: kp.z, yaya: m === 'yuru' || m === 'dem', aile: mis.yayalar() }); kiv.guncelle(dt, Y.PIST.hZemin); dum.guncelle(dt); par.guncelle(dt); sem.guncelle(dt, t); gise.guncelle(dt, t); pist.guncelle(t, kp); cev.guncelle(kp); insanLod(kp);
   if (Math.random() < dt * 9) dum.ekle(sem.baca.x, sem.baca.y, sem.baca.z, { vx: 0.25, vy: 0.6 + Math.random() * 0.3, vz: 0.12, r: [0.62, 0.63, 0.66], b0: 0.25, b1: 1.9, al: 0.2, o: 3.6 }); if (Math.random() < dt * 6) dum.ekle(sem.buhar.x + (Math.random() - 0.5) * 0.9, sem.buhar.y, sem.buhar.z + (Math.random() - 0.5) * 0.9, { vy: 0.35, r: [0.95, 0.95, 0.97], b0: 0.06, b1: 0.45, al: 0.2, o: 1.4 });
   if (m !== 'menu' && O.elde === 'dolu' && Math.random() < dt * 7) { hd.set((Math.random() - 0.5) * 0.2, -0.2, -0.52).applyMatrix4(kam.matrixWorld); dum.ekle(hd.x, hd.y, hd.z, { vx: 0.02, vy: 0.16, vz: 0, r: [1, 1, 1], b0: 0.015, b1: 0.1, al: 0.16, o: 0.8 }); }
