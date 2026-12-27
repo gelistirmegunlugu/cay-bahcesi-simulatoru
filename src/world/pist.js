@@ -2,13 +2,14 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Takim, rng, kutu, silindir, cubuk, loft, yuvarlak, boru, lerp } from '../core/geo.js';
+import { A } from '../core/ayar.js';
 import { M } from '../core/malzeme.js';
 import { tabela, tuval } from '../core/dokular.js';
 import { levha } from './yapilar.js';
 import { PIST as P } from './layout.js';
 import { SARKILAR } from '../core/telefon.js';
 
-export function pistKur(sahne, carp, kalite) {
+export function pistKur(sahne, carp) {
   const T = new Takim(), e = (m, ...a) => T.ekle(M[m], ...a), r = rng(13), yc = P.hCerceve, yz = P.hZemin, tav = yz + P.tavan, W = P.x1 - P.x0, L = P.z1 - P.z0;
   // --- yükseltili çerçeve (köşeleri gönyeli)
   const o = [[P.x0, P.z0], [P.x1, P.z0], [P.x1, P.z1], [P.x0, P.z1]], ic = [[P.ix0, P.iz0], [P.ix1, P.iz0], [P.ix1, P.iz1], [P.ix0, P.iz1]];
@@ -68,8 +69,8 @@ export function pistKur(sahne, carp, kalite) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); const b = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 1, roughness: 0.07, envMapIntensity: 1.5 })); b.position.set(P.cx, tav + R + 0.05, P.cz); sahne.add(b); const D = new Takim(); D.ekle(M.mat, new THREE.SphereGeometry(R * 0.97, 24, 16), [P.cx, tav + R + 0.05, P.cz], undefined, 1, 0x101010); D.ekle(M.krom, silindir(0.012, 0.012, 0.95, 8), [P.cx, tav + 2 * R + 0.5, P.cz]); D.ekle(M.boyaMetal, silindir(0.07, 0.07, 0.13, 14), [P.cx, tav + 2 * R + 0.13, P.cz], undefined, 1, 0x333333); sahne.add(D.kur()); }
   // --- ıslak gibi parlayan zemin yansıması
   let yan = null;
-  if (kalite !== 'dusuk') {
-    yan = new Reflector(new THREE.PlaneGeometry(P.ix1 - P.ix0, P.iz1 - P.iz0), { textureWidth: kalite === 'yuksek' ? 1024 : 512, textureHeight: kalite === 'yuksek' ? 1024 : 512, clipBias: 0.002, multisample: 0, shader: {
+  if (A.yansima) {
+    yan = new Reflector(new THREE.PlaneGeometry(P.ix1 - P.ix0, P.iz1 - P.iz0), { textureWidth: A.yansima, textureHeight: A.yansima, clipBias: 0.002, multisample: 0, shader: {
       name: 'SacYansima', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, tN: { value: M.sac.normalMap }, tR: { value: M.sac.roughnessMap } },
       vertexShader: 'uniform mat4 textureMatrix; varying vec4 vU; varying vec3 w; void main(){ vU=textureMatrix*vec4(position,1.); w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `uniform sampler2D tDiffuse,tN,tR; varying vec4 vU; varying vec3 w; float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);} void main(){ vec2 u=vU.xy/vU.w; vec2 q=w.xz/4.; vec3 n=texture2D(tN,q).xyz*2.-1.; float r=texture2D(tR,q).g; u+=n.xy*.012; float j=h(gl_FragCoord.xy); vec3 c=vec3(0.); float t=0.;
@@ -78,5 +79,5 @@ export function pistKur(sahne, carp, kalite) {
     yan.rotation.x = -Math.PI / 2; yan.position.set(P.cx, yz + 0.002, P.cz); yan.material.transparent = true; yan.material.depthWrite = false; yan.renderOrder = 2; sahne.add(yan);
   }
   const isik = [-7.5, 7.5].map(z => { const l = new THREE.PointLight(0xe6ecff, 26, 24, 1.7); l.position.set(P.cx, 3.15, P.cz + z); sahne.add(l); return l; });
-  return { kumanda: new THREE.Vector3(kx, 1.4, kzz), telefonIsik(v) { ekran.material.emissiveIntensity = v ? 1 : 0.08; }, tav, isik, yan, guncelle(t, kam) { mats.forEach((m, i) => { m.emissiveIntensity = Math.floor(t * 3) % 3 === i ? 3.2 : 0.5; }); if (yan) yan.visible = Math.hypot(kam.x - P.cx, kam.z - P.cz) < 30; } };
+  return { kumanda: new THREE.Vector3(kx, 1.4, kzz), telefonIsik(v) { ekran.material.emissiveIntensity = v ? 1 : 0.08; }, tav, isik, yan, guncelle(t, kam) { mats.forEach((m, i) => { m.emissiveIntensity = Math.floor(t * 3) % 3 === i ? 3.2 : 0.5; }); if (yan?.parent) yan.visible = !yan.userData.kapali && Math.hypot(kam.x - P.cx, kam.z - P.cz) < 30; } };
 }

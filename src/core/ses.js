@@ -6,7 +6,10 @@ export class Ses {
   // Dosyalar açılış ekranında iner ve çözülür; oyun başladığında hepsi hazırdır.
   async kur(ilerle) {
     this.sure = {}; const coz = new OfflineAudioContext(1, 1, 44100), liste = await fetch('./sesler/liste.json').then(r => r.json()).catch(() => ({})); let n = 0; const is = Object.entries(liste), top = is.reduce((t, [, v]) => t + (v.dosya || v).length, 0);
-    await Promise.all(is.map(async ([ad, v]) => { if (v.sure) this.sure[ad] = v.sure; const l = await Promise.all((v.dosya || v).map(f => fetch('./sesler/' + f).then(r => r.arrayBuffer()).then(b => coz.decodeAudioData(b)).catch(() => { console.warn('Ses yüklenemedi:', f); return null; }).finally(() => ilerle?.(++n / top)))); this.b[ad] = ad.startsWith('soz_') ? l : l.filter(Boolean); }));
+    // aynı anda en çok 8 dosya iner; hepsi birden istenince yavaş bilgisayarda bir kısmı düşüyordu. Düşen iki kez daha denenir
+    let acik = 0; const kuyruk = [], birak = () => { acik--; kuyruk.shift()?.(); }, sirada = async (is) => { if (acik >= 8) await new Promise(r => kuyruk.push(r)); acik++; try { return await is(); } finally { birak(); } };
+    const indir = async (f, kez = 2) => { try { const r = await fetch('./sesler/' + f); if (!r.ok) throw new Error(r.status); return await r.arrayBuffer(); } catch (e) { if (!kez) throw e; await new Promise(r => setTimeout(r, 400)); return indir(f, kez - 1); } };
+    await Promise.all(is.map(async ([ad, v]) => { if (v.sure) this.sure[ad] = v.sure; const l = await Promise.all((v.dosya || v).map(f => sirada(() => indir(f)).then(b => coz.decodeAudioData(b)).catch(() => { console.warn('Ses yüklenemedi:', f); return null; }).finally(() => ilerle?.(++n / top)))); this.b[ad] = ad.startsWith('soz_') ? l : l.filter(Boolean); }));
   }
   async ac() { // kullanıcı tıklamasıyla
     if (this.c) { this.c.resume(); return; } const c = this.c = new AudioContext(); this.ana = c.createGain(); this.ana.gain.value = 0.9; const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 4; k.attack.value = 0.003; k.release.value = 0.16; this.ana.connect(k).connect(c.destination); this.arka = c.createGain(); this.arka.connect(this.ana); // replikler doğrudan ana kanala, geri kalan her şey arka kanala

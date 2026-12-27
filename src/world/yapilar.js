@@ -5,7 +5,8 @@ import { M } from '../core/malzeme.js';
 import { tabela, tuval, potikare } from '../core/dokular.js';
 import * as Y from './layout.js';
 import { citBitkisi } from './agac.js';
-import { bardakGeo, tabakGeo, servisMalzeme } from './masa.js';
+import { bardakGeo, tabakGeo, servisMalzeme, yerlestirM } from './masa.js';
+import { Ornekler } from '../core/ornek.js';
 
 const E = (T) => (m, ...a) => { T.ekle(M[m], ...a); };
 export { masalarKur } from './masa.js';
@@ -51,9 +52,10 @@ export function giseKur(sahne, carp) {
     for (let i = 0; i < 8; i++) { const x = cx - 0.51 + (i % 4) * 0.34, z = z0 + 0.34 + Math.floor(i / 4) * 0.32; e('krom', torna([[0.13, 0], [0.135, 0.03], [0.128, 0.03], [0.125, 0]], 20), [x, y0 + 0.93, z]); const g = new THREE.SphereGeometry(0.125, 20, 10, 0, 6.3, 0, 1.57); const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const a = Math.atan2(p.getZ(k), p.getX(k)); p.setY(k, p.getY(k) * (0.5 + 0.12 * Math.sin(a * 5 + i))); } g.computeVertexNormals(); e('mat', g, [x, y0 + 0.93, z], undefined, 1, re[i]); }
     for (let i = 0; i < 14; i++) e('mat', silindir(0.028, 0.006, 0.13, 12, true), [x0 + 2.55 + (i % 7) * 0.05, y0 + 1.09 + Math.floor(i / 7) * 0.03, z0 + 0.62 + Math.floor(i / 7) * 0.06], [0, 0, 0], 1, 0xd99a4e); }
   e('kereste', kalas(1.1, 0.05, 0.62), [x0 + 2.95, y0 + 0.93, z0 + 0.45]); e('ahsap', kutu(1.1, 0.9, 0.04), [x0 + 2.95, y0 + 0.46, z0 + 0.74]);
-  for (let i = 0; i < 15; i++) { const x = x0 + 2.62 + (i % 5) * 0.075, z = z0 + 0.04 - Math.floor(i / 5) * 0.075; e('cam', bardakGeo(), [x, y0 + 1.024, z]); }
-  for (let i = 0; i < 12; i++) e('tabak', tabakGeo(), [x0 + 3.2, y0 + 1.024 + i * 0.006, z0 - 0.05], [0, i, 0]);
-  for (let k = 0; k < 3; k++) { const y = y0 + 1.0 + k * 0.42; e('kereste', kalas(2.4, 0.03, 0.3), [x0 + 1.3, y, z1 - 0.2]); for (let i = 0; i < 26; i++) { const x = x0 + 0.22 + (i % 13) * 0.17, z = z1 - 0.13 - Math.floor(i / 13) * 0.12; if (k === 0) e('cam', bardakGeo(), [x, y + 0.016, z]); else if (i < 13) { if (r() < 0.8) e('plastik', kutu(0.12, r.r(0.17, 0.27), 0.08), [x, y + 0.12, z1 - 0.18], [0, r.r(-0.1, 0.1), 0], 1, r.s([0xb4202a, 0xd9a21b, 0x1f6d3c, 0x1d4c8c, 0xe8e0cc])); } } }
+  const bardak = []; for (let i = 0; i < 15; i++) { const x = x0 + 2.62 + (i % 5) * 0.075, z = z0 + 0.04 - Math.floor(i / 5) * 0.075; bardak.push([x, y0 + 1.024, z]); }
+  for (let k = 0; k < 3; k++) { const y = y0 + 1.0 + k * 0.42; e('kereste', kalas(2.4, 0.03, 0.3), [x0 + 1.3, y, z1 - 0.2]); for (let i = 0; i < 26; i++) { const x = x0 + 0.22 + (i % 13) * 0.17, z = z1 - 0.13 - Math.floor(i / 13) * 0.12; if (k === 0) bardak.push([x, y + 0.016, z]); else if (i < 13) { if (r() < 0.8) e('plastik', kutu(0.12, r.r(0.17, 0.27), 0.08), [x, y + 0.12, z1 - 0.18], [0, r.r(-0.1, 0.1), 0], 1, r.s([0xb4202a, 0xd9a21b, 0x1f6d3c, 0x1d4c8c, 0xe8e0cc])); } } }
+  // raftaki bardaklar ve tabak yığını
+  { const tek = (m, g) => new Takim().ekle(M[m], g).kur(); new Ornekler(sahne, tek('cam', bardakGeo()), tek('cam', bardakGeo(10)), bardak.map(p => yerlestirM(...p, 0)), { mesafe: 6, gorus: 40 }); new Ornekler(sahne, tek('tabak', tabakGeo()), tek('tabak', tabakGeo(32)), Array.from({ length: 12 }, (_, i) => yerlestirM(x0 + 3.2, y0 + 1.024 + i * 0.006, z0 - 0.05, i)), { mesafe: 5, gorus: 40 }); }
   e('kereste', silindir(0.17, 0.17, 0.04, 20), [x0 + 5.75, y0 + 0.5, z0 + 1.15]); for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.78; e('celik', cubuk([x0 + 5.75 + Math.cos(a) * 0.1, y0 + 0.48, z0 + 1.15 + Math.sin(a) * 0.1], [x0 + 5.75 + Math.cos(a) * 0.2, y0, z0 + 1.15 + Math.sin(a) * 0.2], 0.012)); }
   e('boyaMetal', yuvarlak(0.36, 0.13, 0.26, 0.015), [x0 + 6.35, y0 + 1.02, tz], undefined, 1, 0x2e5a3a); for (let i = 0; i < 3; i++) { e('mat', silindir(0.05, 0.05, 0.035, 20), [x0 + 5.18 + i * 0.12, y0 + 0.975, tz + 0.02], undefined, 1, [0xe04848, 0xf0c33a, 0x3f86d8][i]); }
   e('neonBeyaz', silindir(0.018, 0.018, 1.2, 10), [G.x, y0 + h - 0.1, G.z - 0.6], [0, 0, 1.57]); e('boya', kutu(1.3, 0.04, 0.09), [G.x, y0 + h - 0.05, G.z - 0.6], undefined, 1, 0xf2f2ee);

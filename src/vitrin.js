@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import { yaziTipleri } from './core/yazitipi.js';
 import { malzemeKur, M } from './core/malzeme.js';
+import { kademeSec } from './core/ayar.js';
 import { Ortam } from './core/ortam.js';
 import { Takim, rng } from './core/geo.js';
 window.THREE = THREE; const { insanLod } = await import('./world/insan.js');
-await yaziTipleri(); malzemeKur();
-const o = new Ortam(document.body, 'orta'); o.vakit('ikindi', true); o.sahne.fog.density = 0;
+await yaziTipleri(); kademeSec('orta'); malzemeKur();
+const o = new Ortam(document.body); o.vakit('ikindi', true); o.sahne.fog.density = 0;
 const zemin = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-1.5708), new THREE.MeshStandardMaterial({ color: 0x9a968c, roughness: 0.9 })); zemin.receiveShadow = true; o.sahne.add(zemin);
 let g = null; const hav = {
   async masa() { const m = await import('./world/masa.js'); m.servisMalzeme(); const G = new THREE.Group(); G.add(m.masaKur().kur()); for (const [x, z, r] of [[-0.76, -0.36, 1.57], [0.76, 0.36, -1.57]]) { const s = m.sandalyeKur().kur(); s.position.set(x, 0, z); s.rotation.y = r; G.add(s); } const T = new Takim(), e = (n, ...a) => T.ekle(M[n], ...a), r = rng(3); m.sekerlik(e, 0, m.MASA_Y, 0.13, r); m.cayServis(e, -0.25, m.MASA_Y, -0.3, 1, r); m.cayServis(e, 0.25, m.MASA_Y, 0.3, 1, r); G.add(T.kur()); return G; },

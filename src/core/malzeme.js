@@ -1,10 +1,39 @@
 import * as THREE from 'three';
 import * as D from './dokular.js';
 
+// Nokta ve koni ışıkları: piksel menzil dışındaki veya sönük ışığı hiç hesaplamaz (sonuç aynı, iş çok daha az).
+// Döngü açılmadan kalır; eski ekran kartı sürücüleri böylece gölgelendiriciyi birkaç kat hızlı derler.
+{
+  const K = THREE.ShaderChunk, bas = '#pragma unroll_loop_start', son = '#pragma unroll_loop_end', RE = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+  const degis = (s, tur, f) => { const i = s.indexOf(`#if ( NUM_${tur}_LIGHTS > 0 )`), a = s.indexOf(bas, i), b = s.indexOf(son, a) + son.length; if (i < 0 || a < 0) throw new Error(`ışık döngüsü bulunamadı: ${tur}`); return s.slice(0, a) + f(s.slice(a, b)) + s.slice(b); };
+  let s = K.lights_fragment_begin;
+  const yakin = (ad, bilgi) => `for ( int i = 0; i < NUM_${ad.toUpperCase()}_LIGHTS; i ++ ) {
+    ${ad}Light = ${ad}Lights[ i ]; vec3 lV = ${ad}Light.position - geometryPosition;
+    if ( ${ad}Light.color.r + ${ad}Light.color.g + ${ad}Light.color.b > 0.0 && ( ${ad}Light.distance <= 0.0 || dot( lV, lV ) < ${ad}Light.distance * ${ad}Light.distance ) ) {
+      ${bilgi}( ${ad}Light, geometryPosition, directLight );
+      if ( directLight.visible ) { ${RE} }
+    }
+  }`;
+  s = degis(s, 'POINT', () => yakin('point', 'getPointLightInfo'));
+  s = degis(s, 'SPOT', () => yakin('spot', 'getSpotLightInfo'));
+  // güneşe sırtı dönük piksel gölge haritasını okumaz
+  s = degis(s, 'DIR', (d) => d.replace('#if defined( USE_SHADOWMAP )', 'if ( dot( geometryNormal, directLight.direction ) > 0.0 ) {\n#if defined( USE_SHADOWMAP )').replace(RE, RE + ' }'));
+  K.lights_fragment_begin = s;
+  // gölge haritasının küçük kopyası yok: düzey açıkça 0 verilince Direct3D derleyicisi dallanmayı bozmaz, görüntü aynı kalır
+  K.shadowmap_pars_fragment = K.shadowmap_pars_fragment.replace(/texture\( shadowMap, (vec3\( shadowCoord\.xy \+ vogelDiskSample.*?, shadowCoord\.z \)) \)/g, 'textureLod( shadowMap, $1, 0.0 )');
+  if (!K.shadowmap_pars_fragment.includes('textureLod( shadowMap')) throw new Error('gölge okuması bulunamadı');
+}
+
 export const M = {};
 const S = (n, o) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); m.name = n; return (M[n] = m); };
 const F = (n, o) => { const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }); m.name = n; return (M[n] = m); };
 const v2 = (a) => new THREE.Vector2(a, a);
+// Düz (dokusuz) malzemeler birbirinden yalnız renk, pürüz ve metallikle ayrılır. Bu değerler köşeye yazılınca
+// krom, lastik, boya... tek malzemeyle, tek çizimde çıkar. Takim.kur bunu kendiliğinden yapar.
+const DUZ = ['pirinc', 'krom', 'celik', 'boya', 'boyaMetal', 'mat', 'plastik', 'lastik', 'dokum'];
+export const pmMalz = (o) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, ...o }); m.onBeforeCompile = (s) => {
+  s.vertexShader = 'attribute vec4 pm; varying vec2 vPm;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPm = pm.xy;');
+  s.fragmentShader = 'varying vec2 vPm;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vPm.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPm.y;'); }; m.customProgramCacheKey = () => 'pm'; return m; };
 
 export function malzemeKur() {
   S('parke', { ...D.parkeDoku(), roughness: 1 });
@@ -52,6 +81,7 @@ export function malzemeKur() {
   // rüzgârlı çam ibresi
   M.ibre = new THREE.MeshStandardMaterial({ map: D.ibreDoku(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true, name: 'ibre' });
   M.yaprak = new THREE.MeshStandardMaterial({ map: D.yaprakDoku(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true, name: 'yaprak' });
+  M.toplu = pmMalz({ name: 'toplu' }); for (const n of DUZ) M[n].userData.toplu = M.toplu;
   M.ibre.color.setRGB(1.75, 1.95, 1.6); for (const m of [M.ibre, M.yaprak]) { ruzgar(m, 0.055); m.alphaToCoverage = true; }
   return M;
 }

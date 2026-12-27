@@ -39,3 +39,4 @@ body { --tel: 216px; } body.sozlu { --tel: 356px; }
 .telefonlu #tus { bottom: 440px; } .telefonlu #soz { left: calc((100vw - var(--tel) - 48px) / 2); max-width: min(640px, calc(100vw - var(--tel) - 90px)); } .telefonlu #ipucu { left: min(50%, calc(100vw - var(--tel) - 230px)); } @media (max-height: 680px) { .telefonlu #tus { display: none; } }
 @media (max-width: 720px) { #gorev { font-size: 13px } #tus { display: none } #ipucu { white-space: normal; width: 90vw } }
 @media (prefers-reduced-motion: reduce) { #sakiz svg { animation-timing-function: step-end } }
+#hata { margin: 14px 0 0; max-width: 44ch; line-height: 1.5; font-size: 14px; }

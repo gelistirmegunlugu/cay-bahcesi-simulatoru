@@ -92,6 +92,11 @@ export function yerlestir(g, p = [0, 0, 0], r = [0, 0, 0], s = 1) {
   _m.compose(_p.set(...p), _q.setFromEuler(_e.set(...r)), Array.isArray(s) ? _s.set(...s) : _s.setScalar(s));
   return g.applyMatrix4(_m);
 }
+// geometriye malzemenin değerlerini işler
+export function pmYaz(g, m) {
+  const n = g.attributes.position.count, a = new Uint8Array(n * 4), p = Math.round(m.roughness * 255), q = Math.round(m.metalness * 255); for (let i = 0; i < n; i++) { a[i * 4] = p; a[i * 4 + 1] = q; }
+  g.setAttribute('pm', new THREE.BufferAttribute(a, 4, true)); const c = g.attributes.color, { r, g: y, b } = m.color; if (r !== 1 || y !== 1 || b !== 1) for (let i = 0; i < n; i++) c.setXYZ(i, c.getX(i) * r, c.getY(i) * y, c.getZ(i) * b); return g;
+}
 // Malzemeye göre geometri toplayıp az sayıda çizim çağrısına indiren takım çantası
 export class Takim {
   constructor() { this.m = new Map(); this.yigin = [new THREE.Matrix4()]; }
@@ -104,11 +109,17 @@ export class Takim {
     if (!this.m.has(mat)) this.m.set(mat, []);
     this.m.get(mat).push(geo); return this;
   }
-  kur({ golge = true, alir = true, katman } = {}) {
-    const grp = new THREE.Group();
+  // bol: geniş alana yayılmış ağır parçaları bu boyda (m) karelere ayırır; ekranda ve gölgede görünmeyen kareler çizilmez
+  kur({ golge = true, alir = true, katman, bol } = {}) {
+    const grp = new THREE.Group(), son = new Map(), duz = [...this.m].filter(([m]) => m.userData.toplu);
     for (const [mat, list] of this.m) {
-      const mesh = new THREE.Mesh(mergeGeometries(list, false), mat);
-      mesh.castShadow = golge && !mat.userData.golgesiz; mesh.receiveShadow = alir; mesh.name = mat.name;
+      const t = duz.length > 1 && mat.userData.toplu; if (!t) { son.set(mat, list); continue; }
+      const g = pmYaz(mergeGeometries(list, false), mat); if (son.has(t)) son.get(t).push(g); else son.set(t, [g]); // düz malzemeler tek çizimde
+    }
+    const hepsi = []; for (const [mat, list] of son) { if (!bol || list.length < 300) { hepsi.push([mat, list]); continue; } const kare = new Map(); for (const g of list) { g.computeBoundingSphere(); const c = g.boundingSphere.center, k = Math.floor(c.x / bol) + '_' + Math.floor(c.z / bol); g.boundingSphere = null; if (!kare.has(k)) kare.set(k, []); kare.get(k).push(g); } for (const l of kare.values()) hepsi.push([mat, l]); }
+    for (const [mat, list] of hepsi) {
+      const mesh = new THREE.Mesh(list.length > 1 ? mergeGeometries(list, false) : list[0], mat);
+      mesh.castShadow = golge && !mat.userData.golgesiz; mesh.receiveShadow = alir; mesh.name = mat.name; mesh.matrixAutoUpdate = false; // parçalar takımın içinde kımıldamaz
       if (katman !== undefined) mesh.layers.set(katman);
       grp.add(mesh);
     }

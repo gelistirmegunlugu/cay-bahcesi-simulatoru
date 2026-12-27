@@ -1,5 +1,6 @@
 // Tüm dokular kodla üretilir: hazır görsel / telifli materyal yok.
 import * as THREE from 'three';
+import { A } from './ayar.js';
 import { rng, clamp, lerp, smooth } from './geo.js';
 
 const N = 512;
@@ -30,6 +31,7 @@ const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 
 // fn(u,v,o): o.h yükseklik, o.r,o.g,o.b (0..255 sRGB), o.p pürüz, o.m metal
 export function doku(fn, { boy = 512, metre = 1, kuvvet = 2, metal = false } = {}) {
+  boy *= A.doku;
   const H = new Float32Array(boy * boy), alb = new Uint8ClampedArray(boy * boy * 4), rgh = new Uint8ClampedArray(boy * boy * 4), nor = new Uint8ClampedArray(boy * boy * 4);
   const o = { h: 0, r: 0, g: 0, b: 0, p: 0.8, m: 0 };
   for (let y = 0; y < boy; y++) for (let x = 0; x < boy; x++) {
@@ -43,10 +45,9 @@ export function doku(fn, { boy = 512, metre = 1, kuvvet = 2, metal = false } = {
     const dx = (H[y * boy + xm] - H[y * boy + xp]) * s, dy = (H[yp * boy + x] - H[ym * boy + x]) * s, L = 1 / Math.hypot(dx, dy, 1);
     nor[i] = (dx * L * 0.5 + 0.5) * 255; nor[i + 1] = (dy * L * 0.5 + 0.5) * 255; nor[i + 2] = (L * 0.5 + 0.5) * 255; nor[i + 3] = 255;
   }
-  const mk = (d, srgb) => {
-    const c = document.createElement('canvas'); c.width = c.height = boy; c.getContext('2d').putImageData(new ImageData(d, boy, boy), 0, 0);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 12; t.repeat.setScalar(1 / metre);
-    if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+  const mk = (d, srgb) => { // veri doğrudan karta gider, sonra bellekten düşer
+    const t = new THREE.DataTexture(new Uint8Array(d.buffer), boy, boy); t.flipY = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = A.aniso; t.repeat.setScalar(1 / metre);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; return t;
   };
   const r = { map: mk(alb, true), normalMap: mk(nor), roughnessMap: mk(rgh) }; if (metal) r.metalnessMap = r.roughnessMap;
   return r;
@@ -173,7 +174,7 @@ export const betonDoku = () => doku((u, v, o) => { const a = n1(u, v), b = n2(u 
 
 export function tuval(w, h, ciz, { srgb = true, tekrar = false } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; ciz(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (tekrar) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, A.aniso); if (tekrar) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 // Çam ibresi dalı (alfa)
 export const ibreDoku = () => tuval(512, 512, (g, w, h) => {

@@ -6,6 +6,14 @@ Tokat'ta, çocukluğun geçtiği bir çay bahçesinin tarayıcıda gezilebilen 3
 
 Klavye ve fare gerekir, telefonda oynanmaz.
 
+## Eski bilgisayarlar
+
+Oyun 2010 dolaylarının bilgisayarlarını da hedefler. **Görüntü: Otomatik** ilk açılışta işlemciyi ve ekran kartını tartıp kademe seçer (yüksek, orta, düşük, eski bilgisayar). Oyun yine de yavaş kalırsa ayarlar en az fark edilenden başlayarak kendiliğinden hafifler.
+
+- Tarayıcı: Chrome 109, Firefox 115 ESR veya daha yenisi (ikisi de Windows 7'de çalışır). WebGL 2 ve donanım hızlandırma açık olmalı.
+- Ekran kartı: DirectX 10.1 ve üstü. Daha eski kartlarda WebGL 2 olmadığı için oyun açılmaz, nedeni ekrana yazılır.
+- Kademelerin ayarları `src/core/ayar.js`, tartma `src/core/donanim.js` içindedir. Denemek için adrese `?kalite=eski` eklenir.
+
 ## Çalıştırma
 
 ```bash

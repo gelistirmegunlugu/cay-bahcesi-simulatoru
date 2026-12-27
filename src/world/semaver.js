@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Takim, rng, silindir, yuvarlak, torna, boru, loft, lerp, smooth } from '../core/geo.js';
 import { M } from '../core/malzeme.js';
+import { Ornekler } from '../core/ornek.js';
 import * as Y from './layout.js';
 
 const RAD = Math.PI / 180, R = 0.663; // gövde yarıçapı
@@ -43,7 +44,7 @@ function lama(yol, boy, kal) {
 export function semaverKur(sahne, carp) {
   const T = new Takim(), e = (m, ...a) => T.ekle(M[m], ...a), { x, z } = Y.SEMAVER, r = rng(4);
   T.it([x, 0, z]);
-  etek(e); govde(e); kapaklar(e); musluk(T, e); ustTakim(T, e);
+  etek(e); govde(e); const Ky = new Takim(), Ku = new Takim(); kapaklar(e, (f) => { Ky.ekle(M.galvaniz, f(1)); Ku.ekle(M.galvaniz, f(4)); }); new Ornekler(sahne, Ky.kur(), Ku.kur(), [new THREE.Matrix4().makeTranslation(x, 0, z)], { mesafe: 9, yansima: true }); musluk(T, e); ustTakim(T, e);
   T.cek();
   odunluk(e, x, z, r);
   sahne.add(T.kur()); carp.push({ x, z, r: 0.84 }, { x: x + 2.05, z: z + 0.1, r: 0.5 }, { x: x + 1.95, z: z - 1.1, r: 0.3 });
@@ -79,17 +80,18 @@ function govde(e) {
   for (const [y0, y1] of [[1.2, 1.88], [2.65, 3.97]]) e('paslanmaz', yuvarlak(0.03, y1 - y0, 0.008, 0.003), [0, (y0 + y1) / 2, -R]);
 }
 
-function kapaklar(e) {
+// ek: kabartmalı yüzler, k yüz ağının kaç kat seyrek olacağı
+function kapaklar(e, ek) {
   // ateş kapağı
   { const a0 = -48, a1 = 37, y0 = 1.15, y1 = 1.88, w = (a1 - a0) * RAD * R, h = y1 - y0, X0 = w * 0.107, X1 = w * 0.88, yy = (t) => h * (1 - t);
     const yazi = kabartma(w, h, (g) => { const m = (X0 + X1) / 2; g.font = '700 0.125px Rubik, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '0.028px'; g.fillText('TOKAT', m + 0.014, h * 0.292); for (let i = 0; i < 5; i++) yildiz(g, m + (i - 2) * 0.125, h * 0.735, 0.046); });
-    e('galvaniz', kapak(a0, a1, y0, y1, (px, py, d) => { const p = icUzak(px, py, X0, yy(0.895), X1, yy(0.155), 0.035), u = icUzak(px, py, X0, yy(0.43), X1, yy(0.155), 0.03), l = icUzak(px, py, X0, yy(0.895), X1, yy(0.585), 0.03); return tepe(d - 0.022, 0.012) * 0.012 + tepe(p, 0.009) * 0.009 + smooth(0, 0.012, u) * 0.004 + smooth(0, 0.012, l) * 0.004 + (tepe(u, 0.008) + tepe(l, 0.008)) * 0.004 + yazi(px, py) * 0.012; }, 0.0038));
+    ek((k) => kapak(a0, a1, y0, y1, (px, py, d) => { const p = icUzak(px, py, X0, yy(0.895), X1, yy(0.155), 0.035), u = icUzak(px, py, X0, yy(0.43), X1, yy(0.155), 0.03), l = icUzak(px, py, X0, yy(0.895), X1, yy(0.585), 0.03); return tepe(d - 0.022, 0.012) * 0.012 + tepe(p, 0.009) * 0.009 + smooth(0, 0.012, u) * 0.004 + smooth(0, 0.012, l) * 0.004 + (tepe(u, 0.008) + tepe(l, 0.008)) * 0.004 + yazi(px, py) * 0.012; }, 0.0038 * k));
     e('celik', silindir(0.013, 0.013, 0.6, 12), kutup(a0 - 2, R + 0.012, 1.515)); for (const y of [1.3, 1.515, 1.73]) { e('galvaniz', silindir(0.018, 0.018, 0.075, 14), kutup(a0 - 2, R + 0.012, y)); e('galvaniz', yuvarlak(0.075, 0.05, 0.008, 0.003), kutup(a0 + 2, R + 0.044, y), [0, (a0 + 2) * RAD, 0]); }
     mandal(e, 1.497); }
   // kül kapağı
   { const a0 = -32, a1 = 32, y0 = 0.535, y1 = 1.0, w = (a1 - a0) * RAD * R, h = y1 - y0, X0 = w * 0.15, X1 = w * 0.845, yy = (t) => h * (1 - t);
     const yazi = kabartma(w, h, (g) => { const m = (X0 + X1) / 2; g.font = '700 0.055px Rubik, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '0.02px'; g.fillText('TOKAT', m, h * 0.27); for (let i = 0; i < 7; i++) yildiz(g, m + (i - 3) * 0.055, h * 0.6, 0.017); });
-    e('galvaniz', kapak(a0, a1, y0, y1, (px, py, d) => { const p = icUzak(px, py, X0, yy(0.82), X1, yy(0.15), 0.03); return tepe(d - 0.02, 0.011) * 0.011 + tepe(p, 0.008) * 0.008 + smooth(0, 0.012, p) * 0.004 + yazi(px, py) * 0.009; }, 0.0036));
+    ek((k) => kapak(a0, a1, y0, y1, (px, py, d) => { const p = icUzak(px, py, X0, yy(0.82), X1, yy(0.15), 0.03); return tepe(d - 0.02, 0.011) * 0.011 + tepe(p, 0.008) * 0.008 + smooth(0, 0.012, p) * 0.004 + yazi(px, py) * 0.009; }, 0.0036 * k));
     for (const a of [-18, -10.1, -2.4, 5.5, 13.3]) { const y = y0 + h * 0.265; e('mat', silindir(0.019, 0.019, 0.004, 20), kutup(a, R + 0.0385, y), [Math.PI / 2, 0, -a * RAD], 1, 0x060606); }
     e('galvaniz', yuvarlak(0.05, 0.4, 0.012, 0.004), kutup(-35.3, R + 0.006, 0.775), [0, -35.3 * RAD, 0]); e('celik', silindir(0.011, 0.011, 0.42, 12), kutup(-33.4, R + 0.018, 0.775)); for (let i = 0; i < 6; i++) e('celik', new THREE.SphereGeometry(0.008, 10, 8), kutup(-35.8, R + 0.013, 0.61 + i * 0.066));
     mandal(e, 0.79); }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { PIST as P } from '../world/layout.js';
 import { carpisanAraba } from '../world/carpisanModel.js';
+import { A } from '../core/ayar.js';
 import { Insan, rastgeleInsan } from '../world/insan.js';
 import { rng, clamp, lerp } from '../core/geo.js';
 
@@ -90,13 +91,14 @@ export class CarpisanAlan {
     this.sure -= dt; if (this.sohbet) this.sure = Math.max(this.sure, 5); if (this.sure <= 0) { if (this.durum === 'surus') { this.durum = 'mola'; this.sure = 14; this.zil(); this.olay.bitti?.(!!o); } else if (!o && this.surucu) this.basla(); else this.sure = 1; }
     if (uzak) return; const n = Math.max(1, Math.ceil(dt / 0.0085)); for (let i = 0; i < n; i++) this.adim(dt / n);
     let hiz = 0; for (const c of this.a) {
+      c.m.userData.ayrinti(Math.hypot(kam.x - c.x, kam.z - c.z) < 10 * A.lod);
       const v = Math.hypot(c.vx, c.vz); hiz += c === o || c.bos ? 0 : v; c.ws += (c.w - c.ws) * (1 - Math.exp(-dt * 6)); c.m.position.set(c.x, P.hZemin, c.z); c.m.rotation.set(0, c.y, c.ws * 0.012);
       // direğin esnemesi
       const hx = -(c.vx - (c.pvx ?? 0)) / Math.max(dt, 0.004) * 0.006, hz = -(c.vz - (c.pvz ?? 0)) / Math.max(dt, 0.004) * 0.006; c.pvx = c.vx; c.pvz = c.vz; c.dvx += (clamp(hx, -0.2, 0.2) - c.dx) * 90 * dt - c.dvx * 6 * dt; c.dvz += (clamp(hz, -0.2, 0.2) - c.dz) * 90 * dt - c.dvz * 6 * dt; c.dx = clamp(c.dx + c.dvx * dt, -0.14, 0.14); c.dz = clamp(c.dz + c.dvz * dt, -0.14, 0.14);
-      const k = Math.cos(c.y), s = Math.sin(c.y), lx = c.dx * k - c.dz * s, lz = c.dx * s + c.dz * k, d = c.m.userData.direk; d.position.set(0, 0.95, -0.76); d.rotation.set(lz / 2.1, 0, -lx / 2.1); d.children.forEach(q => q.position.set(0, -0.95, 0.76)); c.m.userData.direksiyon.rotation.z = -c.don * 1.6; c.m.userData.fren(c.gaz < 0 ? 1 : 0.15);
+      const k = Math.cos(c.y), s = Math.sin(c.y), lx = c.dx * k - c.dz * s, lz = c.dx * s + c.dz * k, d = c.m.userData.direk; d.position.set(0, 0.95, -0.76); d.rotation.set(lz / 2.1, 0, -lx / 2.1); c.m.userData.direksiyon.rotation.z = -c.don * 1.6; c.m.userData.fren(c.gaz < 0 ? 1 : 0.15);
       // tel sürtünmesi: ara ara küçük kıvılcım
       if (v > 0.5 && Math.random() < v * dt * 1.5) { const [a, b, e] = this.uc(c); this.kiv.patlat(a, b, e, 3 + Math.floor(Math.random() * 7), 0.45, c.vx, c.vz); if (Math.random() < 0.3) this.ses.cal('kivilcim', { pos: { x: a, y: b, z: e }, hacim: 0.14, hiz: 1.2, yakin: 1.6, menzil: 16 }); }
-      if (c === o) c.kisi.k.bas.scale.setScalar(this.gor3 ? (c.kisi.cocuk ? 1.28 : 1) : 0.001); if (c.npc || c === o) { c.kisi.sur(t, c.don); c.kafa = (c.kafa || 0) * Math.exp(-dt * 6); c.kisi.k.bas.rotation.x = c.kafa * 0.18; c.kisi.k.gogus.rotation.x += c.kafa * 0.08; }
+      if (c === o) c.kisi.k.bas.scale.setScalar(this.gor3 ? (c.kisi.cocuk ? 1.28 : 1) : 0.001); if (c.npc || c === o) { c.kafa = (c.kafa || 0) * Math.exp(-dt * 6); if (c.kisi.sur(t, c.don) !== false) { c.kisi.k.bas.rotation.x = c.kafa * 0.18; c.kisi.k.gogus.rotation.x += c.kafa * 0.08; } }
     }
     if (this.ses.c && !this.motor) { this.motor = this.ses.dongu('motor', { pos: { x: P.cx, y: 0.6, z: P.cz }, hacim: 0, yakin: 5 }); this.surt = this.ses.dongu('surtme', { pos: { x: P.cx, y: 3, z: P.cz }, hacim: 0, yakin: 4 }); this.kendi = this.ses.dongu('motor', { hacim: 0 }); this.kendiS = this.ses.dongu('surtme', { hacim: 0 }); }
     if (this.motor) { const g = Math.min(1, hiz / 12); this.motor.hacim(g * 0.6); this.motor.hiz(0.8 + g * 0.25); this.surt.hacim(g * 0.3); const v = o ? Math.hypot(o.vx, o.vz) : 0; this.kendi.hacim(o && this.durum === 'surus' ? 0.1 + v * 0.075 : 0); this.kendi.hiz(0.62 + v * 0.16); this.kendiS.hacim(o ? v * 0.045 : 0); this.kendiS.hiz(0.8 + v * 0.1); }

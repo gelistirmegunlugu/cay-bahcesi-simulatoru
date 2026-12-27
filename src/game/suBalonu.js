@@ -1,5 +1,6 @@
 // Su havuzu ve içine girilip suda yürünen şeffaf balonlar
 import * as THREE from 'three';
+import { A } from '../core/ayar.js';
 import { HAVUZ as H } from '../world/layout.js';
 import { M, camYap, zamanU } from '../core/malzeme.js';
 import { Takim, boru, silindir, loft, rng, clamp, lerp } from '../core/geo.js';
@@ -8,7 +9,7 @@ import { Insan, rastgeleInsan } from '../world/insan.js';
 
 const RB = 1.05, SY = H.su, BATIK = 0.13, UP = new THREE.Vector3(0, 1, 0);
 export class SuBalonu {
-  constructor(sahne, ses, duman, kalite) {
+  constructor(sahne, ses, duman) {
     Object.assign(this, { sahne, ses, duman, oyuncu: null, b: [], sure: 0 }); const w = H.x1 - H.x0 + 0.3, d = H.z1 - H.z0 + 0.3, cx = (H.x0 + H.x1) / 2, cz = (H.z0 + H.z1) / 2;
     // taban: mavi branda + su ışığı oyunları
     const tm = new THREE.MeshStandardMaterial({ color: 0x2f9fdc, roughness: 0.8, map: M.pvc.map }); tm.onBeforeCompile = (s) => { s.uniforms.uZ = zamanU; s.vertexShader = 'varying vec3 wP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n wP=(modelMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = `varying vec3 wP; uniform float uZ; float kos(vec2 p){ float r=0.; for(int i=0;i<3;i++){ p+=vec2(sin(p.y*1.7+uZ*.9),cos(p.x*1.9-uZ*.7))*.6; r+=abs(.5/ (sin(p.x*2.1)+cos(p.y*2.3)+2.35)); p*=1.35; } return pow(r*.62,4.);} \n` + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb*=.72+min(kos(wP.xz*1.25),2.4)*.55;'); };
@@ -19,7 +20,7 @@ export class SuBalonu {
     const sm = new THREE.MeshPhysicalMaterial({ color: 0x1c86c4, transparent: true, opacity: 0.72, roughness: 0.045, metalness: 0, normalMap: dk.normalMap, normalScale: new THREE.Vector2(0.4, 0.4), envMapIntensity: 1.5, clearcoat: 0.6, clearcoatRoughness: 0.02 }); sm.onBeforeCompile = (s) => { s.uniforms.uZ = zamanU; s.uniforms.uB = this.uB;
       s.vertexShader = `uniform float uZ; uniform vec4 uB[5]; varying vec3 wP; float yk(vec2 p){ float y=sin(p.x*1.3+uZ*1.5)*.011+sin(p.y*1.7-uZ*1.8)*.01+sin((p.x+p.y)*2.6+uZ*2.6)*.006; for(int i=0;i<5;i++){ float d=distance(p,uB[i].xy); y+=sin(d*7.-uZ*8.)*exp(-d*.75)*.055*uB[i].z*smoothstep(.2,1.,d); y-=exp(-d*d*1.7)*.05*uB[i].w; } return y; }\n` + s.vertexShader.replace('#include <beginnormal_vertex>', 'vec2 q=(modelMatrix*vec4(position,1.)).xz; vec3 objectNormal=normalize(vec3(yk(q-vec2(.06,0.))-yk(q+vec2(.06,0.)),.12,yk(q-vec2(0.,.06))-yk(q+vec2(0.,.06))));').replace('#include <begin_vertex>', 'vec3 transformed=position; transformed.y+=yk(q); wP=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = 'uniform float uZ; varying vec3 wP;\n' + s.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec3 a=texture2D(normalMap,wP.xz*.19+uZ*vec2(.018,.011)).xyz*2.-1.; vec3 b=texture2D(normalMap,wP.zx*.31-uZ*vec2(.013,.021)).xyz*2.-1.; vec2 g=(a.xy+b.xy)*normalScale.x*.5; normal=normalize(normal+(viewMatrix*vec4(g.x,0.,-g.y,0.)).xyz); }`).replace('#include <opaque_fragment>', 'float fr=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.); diffuseColor.a=clamp(mix(.42,.96,fr)+max(totalSpecular.r,totalSpecular.b)*.3,0.,1.);\n#include <opaque_fragment>'); };
-    const sg = new THREE.PlaneGeometry(w, d, kalite === 'dusuk' ? 50 : 100, kalite === 'dusuk' ? 55 : 110).rotateX(-Math.PI / 2); sg.deleteAttribute('uv1'); this.su = new THREE.Mesh(sg, sm); this.su.position.set(cx, SY, cz); this.su.receiveShadow = true; this.su.renderOrder = 1; sahne.add(this.su);
+    const sg = new THREE.PlaneGeometry(w, d, A.lod < 0.7 ? 50 : 100, A.lod < 0.7 ? 55 : 110).rotateX(-Math.PI / 2); sg.deleteAttribute('uv1'); this.su = new THREE.Mesh(sg, sm); this.su.position.set(cx, SY, cz); this.su.receiveShadow = true; this.su.renderOrder = 1; sahne.add(this.su);
     // balonlar
     const bm = this.bm = new THREE.MeshPhysicalMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.2, roughness: 0.05, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false, normalMap: dk.normalMap, normalScale: new THREE.Vector2(0.12, 0.12) }); camYap(bm, 0.045, 0.62);
     const T = new Takim(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; T.ekle(M.cam, boru(Array.from({ length: 20 }, (_, k) => { const f = 0.1 + k / 19 * (Math.PI - 0.2); return [Math.sin(f) * Math.cos(a) * RB, Math.cos(f) * RB, Math.sin(f) * Math.sin(a) * RB]; }), 0.006, 30, 5), undefined, undefined, undefined, 0xffffff); }

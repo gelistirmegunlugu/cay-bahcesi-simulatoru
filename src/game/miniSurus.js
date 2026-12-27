@@ -118,7 +118,7 @@ export class MiniSurus {
       if (!a.i && ac && Math.random() < dt * 7) this.duman.ekle(a.x - Math.sin(a.y) * 0.6 - Math.cos(a.y) * 0.13, 0.36, a.z - Math.cos(a.y) * 0.6 + Math.sin(a.y) * 0.13, { vx: 0.05, vy: 0.2, vz: 0, r: [0.6, 0.6, 0.63], b0: 0.03, b1: 0.28, al: 0.1, o: 0.8 }); this.sesGun(a);
     }
     if (!this.isGun(dt, t)) { const bos = this.yurut(g, dt, t, yakin ? Math.atan2(yaya.x - g.x, yaya.z - g.z) : KUZEY + 0.5); if (bos) g.k.dur(t); }
-    for (const c of this.sira) if (!c.bindi) { const bos = this.yurut(c, dt, t, -Math.PI / 2 - 0.5); if (bos) { c.k.dur(t); c.k.k.kok.position.y += Math.max(0, Math.sin(t * 1.3 + c.k.faz * 3)) ** 12 * 0.03; } }
+    for (const c of this.sira) if (!c.bindi) { const bos = this.yurut(c, dt, t, -Math.PI / 2 - 0.5); if (bos && c.k.dur(t) !== false) { c.k.k.kok.position.y += Math.max(0, Math.sin(t * 1.3 + c.k.faz * 3)) ** 12 * 0.03; } }
     const o = this.oyuncu; if (o) { const u = o.m.userData; this.kendi.bin(t, u.buyuk, o.don); this.kendi.k.bas.scale.setScalar(this.gor3 ? 1 : 0.001); }
     // tek gerçek far ışığı: oyuncunun, yoksa turdaki en yakın aracın önünde
     const f = o || this.a.filter(a => a.durum === 'tur').sort((p, q) => Math.hypot(p.x - oyun.x, p.z - oyun.z) - Math.hypot(q.x - oyun.x, q.z - oyun.z))[0]; this.isik.intensity = f ? smooth(0.2, 1, this.gece) * 38 : 0; if (f) { const s = Math.sin(f.y), k = Math.cos(f.y); this.isik.position.set(f.x + s * 0.72, 0.52, f.z + k * 0.72); this.isik.target.position.set(f.x + s * 6, 0.05, f.z + k * 6); }
