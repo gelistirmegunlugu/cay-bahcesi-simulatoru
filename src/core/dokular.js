@@ -72,16 +72,16 @@ export const parkeDoku = () => doku((u, v, o) => {
 // Patika: dökme mozaik (terrazzo) — gri harç içinde sık beyaz/krem mermer kırığı, seyrek siyah, kiremit ve hardal taş
 // Taşlar ağırlıklı Voronoi hücreleridir; ızgara sarmalı olduğu için doku dikişsiz döşenir.
 const kirikAg = (n, seed, agirlik) => {
-  const r = rng(seed), X = new Float32Array(n * n), Y = new Float32Array(n * n), W = new Float32Array(n * n), D = new Float32Array(25), PX = new Float32Array(25), PY = new Float32Array(25);
+  const r = rng(seed), [X, Y, W] = [0, 0, 0].map(() => new Float64Array(n * n)), [D, PX, PY] = [0, 0, 0].map(() => new Float64Array(25));
   for (let i = 0; i < n * n; i++) { X[i] = r(); Y[i] = r(); W[i] = r() ** 3 * agirlik; }
   const s = { id: 0, e: 0 }; // id: taş no, e: taş kenarına uzaklık (hücre birimi)
   return (u, v) => {
     const x = u * n, y = v * n, cx = Math.floor(x), cy = Math.floor(y); let k = 0, en = 1e9, b = 0;
     for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++, k++) {
-      const q = ((cy + j + n) % n) * n + (cx + i + n) % n, px = cx + i + X[q], py = cy + j + Y[q], d = (px - x) ** 2 + (py - y) ** 2 - W[q];
+      const q = ((cy + j + n) % n) * n + (cx + i + n) % n, px = cx + i + X[q], py = cy + j + Y[q], dx = px - x, dy = py - y, d = dx * dx + dy * dy - W[q];
       PX[k] = px; PY[k] = py; D[k] = d; if (d < en) { en = d; b = k; s.id = q; }
     }
-    let e = 1e9; for (k = 0; k < 25; k++) if (k !== b) { const t = (D[k] - en) / (2 * Math.hypot(PX[k] - PX[b], PY[k] - PY[b]) + 1e-6); if (t < e) e = t; }
+    let e = 1e9; for (k = 0; k < 25; k++) if (k !== b && D[k] - en < 4) { const dx = PX[k] - PX[b], dy = PY[k] - PY[b], t = (D[k] - en) / (2 * Math.sqrt(dx * dx + dy * dy) + 1e-6); if (t < e) e = t; } // 4'ten uzak komşu kenarı etkilemez
     s.e = e; return s;
   };
 };
