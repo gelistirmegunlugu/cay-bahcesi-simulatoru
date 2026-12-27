@@ -52,8 +52,8 @@ export class Ortam {
     this.comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D tDiffuse; void main(){ vec4 c=texture2D(tDiffuse,u); float m=max(c.r,max(c.g,c.b)); c.rgb*=min(1.,5./max(m,.0001)); gl_FragColor=vec4(clamp(c.rgb,0.,5.),1.); }' })); // güneş parlamalarını sınırla
     if (kalite !== 'dusuk') { this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.5, 1.7); this.comp.addPass(this.bloom); }
     this.comp.addPass(new OutputPass());
-    this.son = new ShaderPass({ uniforms: { tDiffuse: { value: null }, z: zamanU, vin: { value: 0.32 }, sars: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 u; uniform sampler2D tDiffuse; uniform float z,vin,sars; void main(){ vec2 c=u-.5; float r=dot(c,c); vec2 o=c*r*(.004+sars*.05); vec3 k=vec3(texture2D(tDiffuse,u+o).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-o).b);
+    this.son = new ShaderPass({ uniforms: { tDiffuse: { value: null }, z: zamanU, vin: { value: 0.32 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `varying vec2 u; uniform sampler2D tDiffuse; uniform float z,vin; void main(){ vec2 c=u-.5; float r=dot(c,c); vec2 o=c*r*.004; vec3 k=vec3(texture2D(tDiffuse,u+o).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-o).b);
         float l=dot(k,vec3(.3,.59,.11)); k=mix(vec3(l),k,1.07); k=mix(k,k*k*(3.-2.*k),.18); k*=1.-vin*r*1.5; float g=fract(sin(dot(gl_FragCoord.xy+fract(z)*61.,vec2(12.9898,78.233)))*43758.5453); k+=(g-.5)*.016; gl_FragColor=vec4(k,1.); }` });
     this.comp.addPass(this.son);
     this.oran = kalite === 'dusuk' ? 1 : kalite === 'orta' ? Math.min(devicePixelRatio, 1.25) : Math.min(devicePixelRatio, 1.6);

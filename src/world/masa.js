@@ -93,6 +93,6 @@ function cogalt(sahne, T, yerler) { const m4 = new THREE.Matrix4(), q = new THRE
 export function masalarKur(sahne, carp) {
   servisMalzeme(); const r = rng(17), T = new Takim(), e = (m, ...a) => T.ekle(M[m], ...a), ms = [], ss = [], out = [];
   Y.MASALAR.forEach((m, i) => { ms.push([m.x, m.z, 0]); const kol = []; for (const [a, b] of [[-1, -0.36], [1, -0.36], [-1, 0.36], [1, 0.36]]) { const x = m.x + a * 0.76, z = m.z + b + r.r(-0.03, 0.03), ry = -a * Math.PI / 2 + r.r(-0.09, 0.09); ss.push([x, z, ry]); kol.push({ x: x + a * -0.0, z, ry }); }
-    sekerlik(e, m.x + 0.02, MASA_Y, m.z + 0.13, r); carp.push({ x0: m.x - 1.0, x1: m.x + 1.0, z0: m.z - 0.78, z1: m.z + 0.78 }); out.push({ i, x: m.x, z: m.z, koltuk: kol }); });
+    sekerlik(e, m.x + 0.02, MASA_Y, m.z + 0.13, r); carp.push({ x0: m.x - 1.0, x1: m.x + 1.0, z0: m.z - 0.78, z1: m.z + 0.78 }); out.push({ i, x: m.x, z: m.z, yol: m.yol, koltuk: kol }); });
   cogalt(sahne, masaKur(), ms); cogalt(sahne, sandalyeKur(), ss); sahne.add(T.kur()); return out;
 }

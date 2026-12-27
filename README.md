@@ -17,13 +17,15 @@ Oyun http://localhost:5188 adresinde açılır. Yayın sürümü için `npm run 
 
 ## Neler var
 
-- **Gişe:** jeton, çay bardakları, dondurma tezgâhı, açılan kapı, radyo.
-- **Çarpışan arabalar:** elektrikli direk ve tel, sürtünürken ve çarparken kıvılcım, 0–9 arası yapay sürücü, 2 dakikalık seans. Disko topu yerinde ama çalışmıyor.
+- **Harçlık:** cepte 10 ₺ ile başlanır, jeton 3 ₺, her oyun 1 jeton. Jetonla para bitince çay görevi başlar, bahşişle yeni jeton alınır.
+- **Gişe:** jeton, çay bardakları, dondurma tezgâhı, açılan kapı.
+- **Çarpışan arabalar:** elektrikli direk ve tel, sürtünürken ve çarparken kıvılcım, 2 yapay sürücü (0, 2, 6 veya 9 yapılabilir), 2 dakikalık seans. Boş arabalar dip köşede dizili durur ama çarpınca itilir. Çarpışma gerçekçidir: ortadan vurulan araba itilir, yandan veya arka köşeden vurulan araba savrulup döner. Disko topu yerinde ama çalışmıyor. Kumanda kabinindeki telefondan müzik açılır.
 - **Havalı tüfek poligonu:** 10 atış, 7 ve üstü isabete 1 jeton hediye.
 - **Su balonu:** balonun içinde suda yürüme, denge kaybedince düşme.
-- **Çay servisi:** semaverden dem ve su doldurma, arabayla gelen ailelere götürme, bahşiş.
+- **Mini ATV ve akülü araba:** patika kenarındaki durakta görevli, çocukları sırayla bindirir; patikada bir tur atarlar. Jetonla siz de sürebilirsiniz. Araç turdaysa görevliden isteyin, tur bitince ayırır.
+- **Çay servisi:** semaverden dem ve su doldurma, masalara götürme, bahşiş. Çay isteyen müşterinin başında ışıklı nokta yanar.
 - **Çamlar:** altında dolaşırken çam sakızı damlar.
-- **Vakit:** öğle, ikindi, gece.
+- **Vakit:** öğle, ikindi, akşam. Akşam olunca her masanın kendi lambası yanar.
 
 ## Tuşlar
 
@@ -32,19 +34,26 @@ Oyun http://localhost:5188 adresinde açılır. Yayın sürümü için `npm run 
 | W A S D, fare | Yürü veya sür, etrafa bak |
 | Shift | Koş; poligonda nefesini tut |
 | E, F | Kullan |
-| V | Arabada kamera |
+| V | Arabada, ATV'de kamera |
 | N | Arabada diğer sürücü sayısı |
 | T | Vakti değiştir |
 | M | Sesi kapat |
+| P | Arabada telefondan müzik aç, kapat |
 
 ## Sesler
 
-Bütün sesler `src/core/ses.js` içinde üretilir, kayıt dosyası yoktur. Gerçek kayıt kullanmak için dosyayı `public/sesler/` klasörüne koyup `liste.json` içine yazın:
+Efektlerin ve karakter repliklerinin hepsi [ElevenLabs](https://elevenlabs.io) ile üretilmiş kayıtlardır (ücretsiz plan: ticari olmayan kullanım, ElevenLabs adı anılarak). `src/core/ses.js` yalnızca çalar, ses üretmez. Bir sesi değiştirmek için dosyayı `public/sesler/` klasörüne koyup `liste.json` içine yazın; birden çok dosya varsa her seferinde biri rastgele çalar, döngülerde `dosya` ve `sure` (sn) verilir:
 
 ```json
-{ "carpma": ["carpma1.mp3", "carpma2.mp3"] }
+{ "carpma": ["carpma1.mp3", "carpma2.mp3"], "motor": { "dosya": ["motor1.mp3"], "sure": 3.05 } }
 ```
+
+Replikler `public/sesler/soz/` içindedir; metinleri aynı sırayla `src/game/konusma.js` içindeki `REPLIK` listesindedir.
+
+### Telefondaki şarkılar
+
+Telefon açıkken `1`, `2`, `3` şarkı seçer, `L` sözleri açar. Şarkılar ve sözler oyunun içinde değildir: `src/core/telefon.js`, plak şirketlerinin YouTube'a yüklediği kayıtları gömülü oynatıcıda açar, sözler resmî videonun altyazısından gelir. Liste oradaki `SARKILAR` dizisidir. İnternet ister. YouTube kuralları gereği oynatıcı çalarken görünür kalmalı, en az 200×200 piksel olmalı, önüne bir şey gelmemeli ve sesi işlenmemelidir.
 
 ## Modeller
 
-Modeller ve dokular kodla üretilir, indirilmiş varlık yoktur. `vitrin.html?m=masa` (veya `araba`, `insan`, `tofas`, `poligon`, `semaver`, `tufek`) modelleri tek tek gösterir.
+Modeller ve dokular kodla üretilir, indirilmiş model yoktur. `vitrin.html?m=masa` (veya `araba`, `mini`, `insan`, `tofas`, `poligon`, `semaver`, `tufek`) modelleri tek tek gösterir.

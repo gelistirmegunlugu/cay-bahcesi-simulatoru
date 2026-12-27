@@ -6,6 +6,7 @@ import { M } from '../core/malzeme.js';
 import { tabela, tuval } from '../core/dokular.js';
 import { levha } from './yapilar.js';
 import { PIST as P } from './layout.js';
+import { SARKILAR } from '../core/telefon.js';
 
 export function pistKur(sahne, carp, kalite) {
   const T = new Takim(), e = (m, ...a) => T.ekle(M[m], ...a), r = rng(13), yc = P.hCerceve, yz = P.hZemin, tav = yz + P.tavan, W = P.x1 - P.x0, L = P.z1 - P.z0;
@@ -52,6 +53,9 @@ export function pistKur(sahne, carp, kalite) {
   for (const z of [P.iz0 - 0.7, P.iz1 + 0.7]) for (let i = 0; i < 9; i++) e(i % 4 === 3 ? 'neonKirmizi' : 'neonBeyaz', silindir(0.019, 0.019, 1.45, 8), [lerp(P.ix0, P.ix1, (i + 0.5) / 9), 3.42, z], [0, 0, Math.PI / 2]);
   // --- kumanda kabini ve hoparlörler
   const kx = P.x0 + 0.62, kzz = P.girisZ + 3.4; e('boyaMetal', yuvarlak(0.5, 0.95, 0.8, 0.03), [kx, yc + 0.475, kzz], undefined, 1, 0x35506b); e('boyaMetal', yuvarlak(0.46, 0.05, 0.76, 0.02), [kx, yc + 0.98, kzz], [0, 0, 0.18], 1, 0xc8ccd0); for (let i = 0; i < 3; i++) e('plastik', silindir(0.032, 0.036, 0.035, 16), [kx, yc + 1.02, kzz - 0.24 + i * 0.14], [0, 0, 0.18], 1, [0xd02020, 0x20a040, 0xe8c020][i]); e('krom', cubuk([kx, yc + 1.0, kzz + 0.24], [kx - 0.06, yc + 1.2, kzz + 0.26], 0.009)); e('plastik', new THREE.SphereGeometry(0.026, 12, 8), [kx - 0.06, yc + 1.2, kzz + 0.26], undefined, 1, 0x111111); carp.push({ x: kx, z: kzz, r: 0.42 });
+  // kabindeki telefon: ayağında yan duruyor, kablosu ses sistemine iniyor
+  const tx = kx + 0.15, ty = yc + 1.11, tz = kzz - 0.1; T.it([tx, ty, tz], [0, 0, -0.3]); e('plastik', yuvarlak(0.012, 0.086, 0.172, 0.005), undefined, undefined, undefined, 0x15161a); T.cek(); e('plastik', kutu(0.07, 0.02, 0.1), [tx + 0.005, yc + 1.055, tz], [0, 0, 0.18], 1, 0x2a2a2a); e('plastik', boru([[tx, ty, tz + 0.086], [tx + 0.01, ty - 0.01, tz + 0.13], [tx + 0.07, ty - 0.05, tz + 0.15], [kx + 0.26, yc + 0.9, tz + 0.15], [kx + 0.262, yc + 0.5, tz + 0.15]], 0.004, 30, 6), undefined, undefined, undefined, 0xe8e8e8);
+  const ekran = levha(sahne, 0.156, 0.074, tuval(312, 148, (g, w, h) => { const d = g.createLinearGradient(0, 0, w, h); d.addColorStop(0, '#5b1a6b'); d.addColorStop(1, '#c2304a'); g.fillStyle = d; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '600 27px Rubik'; SARKILAR.forEach((x, i) => g.fillText(`${i + 1}  ${x.ad}`, 22, 45 + i * 40)); }), [tx - 0.0068 * Math.cos(0.3), ty + 0.0068 * Math.sin(0.3), tz], 0, 0.08); ekran.rotation.set(0, -Math.PI / 2, -0.3, 'ZYX');
   for (const x of [P.x0 + 0.5, P.x1 - 0.5]) for (const z of [P.z0 + 0.7, P.z1 - 0.7]) { const ry = Math.atan2(P.cx - x, P.cz - z); T.it([x, 2.75, z], [0, ry, 0]); e('mat', yuvarlak(0.42, 0.62, 0.34, 0.02), undefined, undefined, undefined, 0x191919); e('mat', silindir(0.15, 0.11, 0.04, 24), [0, -0.1, 0.17], [1.57, 0, 0], 1, 0x3a3a3a); e('mat', silindir(0.06, 0.05, 0.03, 18), [0, 0.18, 0.172], [1.57, 0, 0], 1, 0x4a4a4a); T.cek(); }
   sahne.add(T.kur());
   // alın ampulleri: yürüyen ışık
@@ -74,5 +78,5 @@ export function pistKur(sahne, carp, kalite) {
     yan.rotation.x = -Math.PI / 2; yan.position.set(P.cx, yz + 0.002, P.cz); yan.material.transparent = true; yan.material.depthWrite = false; yan.renderOrder = 2; sahne.add(yan);
   }
   const isik = [-7.5, 7.5].map(z => { const l = new THREE.PointLight(0xe6ecff, 26, 24, 1.7); l.position.set(P.cx, 3.15, P.cz + z); sahne.add(l); return l; });
-  return { kumanda: new THREE.Vector3(kx, 1.4, kzz), tav, isik, yan, guncelle(t, kam) { mats.forEach((m, i) => { m.emissiveIntensity = Math.floor(t * 3) % 3 === i ? 3.2 : 0.5; }); if (yan) yan.visible = Math.hypot(kam.x - P.cx, kam.z - P.cz) < 30; } };
+  return { kumanda: new THREE.Vector3(kx, 1.4, kzz), telefonIsik(v) { ekran.material.emissiveIntensity = v ? 1 : 0.08; }, tav, isik, yan, guncelle(t, kam) { mats.forEach((m, i) => { m.emissiveIntensity = Math.floor(t * 3) % 3 === i ? 3.2 : 0.5; }); if (yan) yan.visible = Math.hypot(kam.x - P.cx, kam.z - P.cz) < 30; } };
 }

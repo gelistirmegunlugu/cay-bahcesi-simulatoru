@@ -9,6 +9,7 @@ import { bardakGeo, tabakGeo, servisMalzeme } from './masa.js';
 
 const E = (T) => (m, ...a) => { T.ekle(M[m], ...a); };
 export { masalarKur } from './masa.js';
+export { semaverKur } from './semaver.js';
 export function levha(sahne, w, h, tex, p, ry, isikli = 0) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: isikli ? 0xffffff : 0, emissiveMap: isikli ? tex : null, emissiveIntensity: isikli }));
   m.position.set(...p); m.rotation.y = ry; sahne.add(m); return m;
@@ -66,7 +67,7 @@ export function giseKur(sahne, carp) {
   levha(sahne, 4.4, 0.72, tabela(1400, 230, 'Çay Bahçesi', { zemin: '#7a1f1f' }), [G.x, y0 + h + 0.13, z0 - 1.0], Math.PI, 0.12);
   levha(sahne, 1.5, 0.3, tabela(640, 128, 'BİLET GİŞESİ', { zemin: '#12406b', yazi: '#fff', font: 'Rubik', boy: 0.5, cerceve: '#fff' }), [x0 + 5.75, y0 + 2.12, z0 - 1.02], Math.PI, 0.1);
   levha(sahne, 2.3, 0.3, tabela(980, 128, 'ÇAY  •  DONDURMA', { zemin: '#1e5c37', yazi: '#fff7d6', font: 'Rubik', boy: 0.5 }), [x0 + 2.15, y0 + 2.12, z0 - 1.02], Math.PI, 0.1);
-  levha(sahne, 0.95, 1.05, tuval(480, 530, (g, w, hh) => { g.fillStyle = '#20352a'; g.fillRect(0, 0, w, hh); g.strokeStyle = '#a8723c'; g.lineWidth = 18; g.strokeRect(9, 9, w - 18, hh - 18); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '46px Lobster'; g.fillText('Fiyat Listesi', w / 2, 72); g.font = '500 31px Rubik'; [['Jeton', '10 ₺'], ['  Çarpışan Araba', '1 jeton'], ['  Poligon', '1 jeton'], ['  Su Balonu', '1 jeton'], ['Dondurma', '8 ₺'], ['Çay', '5 ₺']].forEach(([a, b], i) => { const y = 142 + i * 62; g.textAlign = 'left'; g.fillText(a, 38, y); g.textAlign = 'right'; g.fillText(b, w - 38, y); }); }), [x0 + 4.25, y0 + 1.72, z0 - 0.055], Math.PI);
+  levha(sahne, 0.95, 1.05, tuval(480, 530, (g, w, hh) => { g.fillStyle = '#20352a'; g.fillRect(0, 0, w, hh); g.strokeStyle = '#a8723c'; g.lineWidth = 18; g.strokeRect(9, 9, w - 18, hh - 18); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '46px Lobster'; g.fillText('Fiyat Listesi', w / 2, 72); g.font = '500 31px Rubik'; [['Jeton', `${Y.JETON_TL} ₺`], ['  Çarpışan Araba', '1 jeton'], ['  Poligon', '1 jeton'], ['  Su Balonu', '1 jeton'], ['Dondurma', '8 ₺'], ['Çay', Y.tl(Y.CAY_TL)]].forEach(([a, b], i) => { const y = 142 + i * 62; g.textAlign = 'left'; g.fillText(a, 38, y); g.textAlign = 'right'; g.fillText(b, w - 38, y); }); }), [x0 + 4.25, y0 + 1.72, z0 - 0.055], Math.PI);
   // kapı (menteşeli)
   const kp = new THREE.Group(), kt = new Takim(); kt.ekle(M.kereste, kalas(0.045, 2.0, 0.93), [0, 1.0, 0.465]); for (const y of [0.35, 1.65]) kt.ekle(M.boya, kutu(0.06, 0.1, 0.85), [0, y, 0.465], undefined, 1, Ye); kt.ekle(M.boya, kutu(0.058, 0.1, 1.45), [0, 1, 0.465], [0.98, 0, 0], 1, Ye); for (const s of [-1, 1]) kt.ekle(M.pirinc, new THREE.SphereGeometry(0.03, 12, 8), [s * 0.05, 1.0, 0.85]); kp.add(kt.kur()); kp.position.set(x0, y0, z0 + K.a + 0.01); sahne.add(kp);
   levha(kp, 0.5, 0.14, tabela(360, 100, 'PERSONEL', { zemin: '#f1ead8', yazi: '#222', font: 'Rubik', boy: 0.5, cerceve: '#222', golge: false }), [-0.034, 1.5, 0.465], -Math.PI / 2);
@@ -76,49 +77,10 @@ export function giseKur(sahne, carp) {
   let ac = 0, hedef = 0;
   return {
     pencere1: new THREE.Vector3(x0 + 5.75, 1.35, z0 - 0.2), pencere2: new THREE.Vector3(x0 + 2.15, 1.35, z0 - 0.2), kapi: new THREE.Vector3(x0, 1.2, z0 + (K.a + K.b) / 2),
-    gorevli: [x0 + 5.75, y0, z0 + 1.15], cayci: [x0 + 2.1, y0, z0 + 1.35], radyo: new THREE.Vector3(x0 + 4.3, 1.4, z0 + 0.4),
+    gorevli: [x0 + 5.75, y0, z0 + 1.15], cayci: [x0 + 2.1, y0, z0 + 1.35],
     kapiAcik: () => hedef > 0, kapiDegis() { hedef = hedef ? 0 : 1; kc.acik = !!hedef; },
     guncelle(dt, z) { ac += (hedef - ac) * Math.min(1, dt * 5); kp.rotation.y = -ac * 1.75; const p = bg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + 0.6; p.setZ(i, Math.sin(x * 5 - z * 5) * 0.09 * x); } p.needsUpdate = true; bg.computeVertexNormals(); },
   };
-}
-
-// --- Dev Türk semaveri: banyo kazanı sobasının semaver hâli
-export function semaverKur(sahne, carp) {
-  const T = new Takim(), e = E(T), { x, z } = Y.SEMAVER, r = rng(4);
-  T.it([x, 0, z]);
-  // tuğla kaide
-  for (let k = 0; k < 3; k++) { const R = 1.42 - k * 0.0, n = 30; for (let i = 0; i < n; i++) { const a = (i + (k & 1) * 0.5) / n * 6.2832; e('beton', yuvarlak(0.28, 0.105, 0.14, 0.012, 1), [Math.cos(a) * R, 0.055 + k * 0.115, Math.sin(a) * R], [0, -a + Math.PI / 2, 0], 1, new THREE.Color(0xb5583c).multiplyScalar(0.8 + r() * 0.5)); } }
-  e('beton', silindir(1.37, 1.37, 0.34, 40), [0, 0.17, 0], undefined, 1, 0x9a8f82); e('beton', torna([[0, 0.352], [1.5, 0.352], [1.52, 0.34], [1.5, 0.325]], 40), [0, 0, 0], undefined, 1, 0xc9c0b0);
-  // ayaklar + ocak gövdesi (döküm soba)
-  for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; e('dokum', boru([[Math.cos(a) * 0.6, 0.62, Math.sin(a) * 0.6], [Math.cos(a) * 0.74, 0.5, Math.sin(a) * 0.74], [Math.cos(a) * 0.7, 0.36, Math.sin(a) * 0.7], [Math.cos(a) * 0.82, 0.355, Math.sin(a) * 0.82]], 0.045, 12, 8)); }
-  e('dokum', torna([[0, 0.5], [0.6, 0.5], [0.7, 0.53], [0.72, 0.58], [0.68, 0.62], [0.68, 1.22], [0.73, 1.26], [0.73, 1.33], [0.66, 1.37], [0, 1.37]], 48));
-  for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.42) continue; e('dokum', kutu(0.03, 0.5, 0.05), [Math.cos(a) * 0.685, 0.92, Math.sin(a) * 0.685], [0, -a, 0]); }
-  // ateş kapağı (güneye bakar): içte kor, yarı açık kapak
-  e('kor', yuvarlak(0.38, 0.3, 0.05, 0.03), [0, 0.95, 0.68]); for (let i = 0; i < 5; i++) e('dokum', silindir(0.012, 0.012, 0.3, 6), [-0.15 + i * 0.075, 0.95, 0.715]); e('dokum', yuvarlak(0.5, 0.05, 0.1, 0.02), [0, 1.13, 0.68]); e('dokum', yuvarlak(0.5, 0.05, 0.1, 0.02), [0, 0.77, 0.68]); for (const s of [-1, 1]) e('dokum', yuvarlak(0.05, 0.4, 0.1, 0.02), [s * 0.23, 0.95, 0.68]);
-  T.it([-0.25, 0.95, 0.74], [0, -2.0, 0]); e('dokum', yuvarlak(0.46, 0.36, 0.035, 0.02), [0.23, 0, 0]); e('pirinc', boru([[0.36, 0.06, 0.02], [0.36, 0.05, 0.07], [0.36, -0.05, 0.07], [0.36, -0.06, 0.02]], 0.011, 12, 6)); T.cek();
-  e('dokum', yuvarlak(0.42, 0.12, 0.12, 0.02), [0, 0.6, 0.68]); e('pirinc', new THREE.SphereGeometry(0.025, 12, 8), [0, 0.6, 0.76]);
-  // bakır kazan
-  e('bakir', torna([[0.64, 1.37], [0.7, 1.42], [0.735, 1.55], [0.75, 1.9], [0.75, 2.5], [0.735, 2.85], [0.7, 2.98], [0.6, 3.08], [0.42, 3.15], [0.24, 3.18]], 64).translate(0, 0, 0)); 
-  for (const y of [1.5, 2.2, 2.9]) { e('pirinc', torna([[0.735, y - 0.045], [0.768, y - 0.04], [0.774, y], [0.768, y + 0.04], [0.735, y + 0.045]], 64)); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; e('pirinc', new THREE.SphereGeometry(0.013, 7, 5), [Math.cos(a) * 0.773, y, Math.sin(a) * 0.773]); } }
-  // kulplar
-  for (const s of [-1, 1]) { e('pirinc', boru([[s * 0.74, 2.62, 0], [s * 0.93, 2.72, 0], [s * 1.0, 2.55, 0], [s * 0.93, 2.36, 0], [s * 0.74, 2.42, 0]], 0.026, 28, 10)); e('kereste', silindir(0.036, 0.036, 0.17, 12), [s * 0.995, 2.55, 0]); }
-  // baca + üst halka raf (demlikler)
-  e('pirinc', torna([[0.24, 3.17], [0.3, 3.2], [0.27, 3.26], [0.19, 3.3], [0.185, 3.62]], 40)); e('celik', silindir(0.15, 0.15, 1.9, 24), [0, 4.5, 0], undefined, 1, 0x6d6a66); for (const y of [3.9, 4.5, 5.1]) e('celik', torna([[0.15, y - 0.02], [0.162, y], [0.15, y + 0.02]], 24)); e('celik', torna([[0, 5.86], [0.3, 5.66], [0.31, 5.64], [0, 5.76]], 24)); for (let i = 0; i < 3; i++) { const a = i * 2.09; e('celik', cubuk([Math.cos(a) * 0.145, 5.4, Math.sin(a) * 0.145], [Math.cos(a) * 0.2, 5.7, Math.sin(a) * 0.2], 0.008, 5)); }
-  e('pirinc', torna([[0.42, 3.4], [0.64, 3.4], [0.66, 3.415], [0.66, 3.45], [0.645, 3.45], [0.64, 3.425], [0.42, 3.425], [0.42, 3.4]], 48)); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; e('pirinc', cubuk([Math.cos(a) * 0.46, 3.13, Math.sin(a) * 0.46], [Math.cos(a) * 0.54, 3.4, Math.sin(a) * 0.54], 0.012, 6)); e('pirinc', cubuk([Math.cos(a) * 0.18, 3.41, Math.sin(a) * 0.18], [Math.cos(a) * 0.44, 3.41, Math.sin(a) * 0.44], 0.01, 6)); }
-  const demlik = (px, py, pz, s, ren, ry) => { T.it([px, py, pz], [0, ry, 0], s); e('porselen', torna([[0, 0], [0.085, 0], [0.12, 0.03], [0.142, 0.08], [0.135, 0.13], [0.095, 0.175], [0.07, 0.185]], 28), undefined, undefined, undefined, ren); e('porselen', torna([[0.076, 0.183], [0.06, 0.205], [0.02, 0.222], [0.012, 0.235], [0.02, 0.25], [0, 0.26]], 24), undefined, undefined, undefined, ren); const g = boru([[0.12, 0.07, 0], [0.18, 0.09, 0], [0.205, 0.15, 0], [0.24, 0.19, 0]], 0.02, 16, 10); e('porselen', g, undefined, undefined, undefined, ren); e('porselen', boru([[-0.1, 0.165, 0], [-0.19, 0.17, 0], [-0.205, 0.1, 0], [-0.13, 0.05, 0]], 0.012, 16, 8), undefined, undefined, undefined, ren); e('porselen', torna([[0.143, 0.07], [0.1445, 0.08], [0.143, 0.09]], 28), undefined, undefined, undefined, 0xc8323a); T.cek(); };
-  for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + 0.6; demlik(Math.cos(a) * 0.53, 3.427, Math.sin(a) * 0.53, 0.82, [0xf5efe2, 0x2d5fa8, 0xf5efe2, 0xb8322f, 0xf5efe2][i], -a); }
-  // dört musluk
-  const mus = []; for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; T.it([Math.cos(a) * 0.74, 1.72, Math.sin(a) * 0.74], [0, -a, 0]); e('pirinc', torna([[0, 0], [0.06, 0], [0.06, 0.012], [0.03, 0.02], [0.026, 0.1], [0, 0.1]], 20).rotateZ(-1.57)); e('pirinc', boru([[0.08, 0, 0], [0.2, 0.005, 0], [0.26, -0.03, 0], [0.265, -0.11, 0]], 0.02, 20, 10)); e('pirinc', silindir(0.033, 0.033, 0.09, 14), [0.15, 0.03, 0]); e('pirinc', silindir(0.009, 0.009, 0.06, 8), [0.15, 0.095, 0]); e('pirinc', yuvarlak(0.03, 0.016, 0.13, 0.008), [0.15, 0.125, 0]); T.cek(); mus.push(new THREE.Vector3(x + Math.cos(a) * 1.0, 1.6, z + Math.sin(a) * 1.0)); }
-  e('pirinc', torna([[0.76, 1.34], [1.14, 1.34], [1.16, 1.36], [1.16, 1.41], [1.145, 1.41], [1.135, 1.365], [0.76, 1.365]], 56)); for (let i = 0; i < 8; i++) { const a = i * 0.785; e('dokum', cubuk([Math.cos(a) * 0.7, 1.1, Math.sin(a) * 0.7], [Math.cos(a) * 1.08, 1.335, Math.sin(a) * 1.08], 0.014, 6)); }
-  // termometre / basınç saati
-  e('pirinc', silindir(0.1, 0.1, 0.05, 28), [0, 2.52, 0.77], [1.57, 0, 0]); e('mat', silindir(0.085, 0.085, 0.004, 28), [0, 2.52, 0.797], [1.57, 0, 0], 1, 0xfaf6e8); e('mat', kutu(0.006, 0.07, 0.003), [0.018, 2.545, 0.801], [0, 0, -0.6], 1, 0xc01818); for (let i = 0; i < 9; i++) { const a = i * 0.52 - 0.5; e('mat', kutu(0.004, 0.014, 0.002), [Math.cos(a) * 0.072, 2.52 + Math.sin(a) * 0.072, 0.8], [0, 0, a - 1.57], 1, 0x222222); }
-  T.cek();
-  // odun yığını ve kütük
-  for (let k = 0; k < 4; k++) for (let i = 0; i < 6 - k; i++) { const g = silindir(0.075, 0.08, 0.6, 9), px = x + 2.05, pz = z + 0.5 - (6 - k) * 0.08 + i * 0.165; e('kabuk', g, [px, 0.08 + k * 0.142, pz], [r() * 6, 0, 1.57]); for (const s of [-1, 1]) e('mat', silindir(0.07, 0.07, 0.006, 9), [px + s * 0.301, 0.08 + k * 0.142, pz], [0, 0, 1.57], 1, 0xd8a868); }
-  e('kabuk', silindir(0.24, 0.27, 0.42, 14), [x + 1.95, 0.21, z - 1.1]); e('mat', silindir(0.235, 0.235, 0.01, 14), [x + 1.95, 0.422, z - 1.1], undefined, 1, 0xd2a266); e('kereste', silindir(0.016, 0.02, 0.7, 8), [x + 2.13, 0.66, z - 1.1], [0, 0, -0.75]); e('celik', yuvarlak(0.19, 0.03, 0.12, 0.01), [x + 1.93, 0.45, z - 1.1], [0, 0, -0.75]);
-  sahne.add(T.kur()); carp.push({ x, z, r: 1.58 }, { x: x + 2.05, z: z + 0.1, r: 0.5 }, { x: x + 1.95, z: z - 1.1, r: 0.3 });
-  const isik = new THREE.PointLight(0xff7a2a, 4, 9, 1.8); isik.position.set(x, 1.0, z + 1.25); sahne.add(isik);
-  return { konum: new THREE.Vector3(x, 1.7, z), baca: new THREE.Vector3(x, 5.75, z), buhar: new THREE.Vector3(x, 3.75, z), musluk: mus, guncelle(dt, t) { const f = 0.75 + Math.sin(t * 11) * 0.12 + Math.sin(t * 23.7) * 0.1; isik.intensity = 4.5 * f; M.kor.emissiveIntensity = 2.6 * f; } };
 }
 
 export function poligonKur(sahne, carp) {

@@ -1,6 +1,9 @@
 // Kroki -> dünya koordinatları (metre). x: sağ (doğu), z: aşağı (güney).
 import * as THREE from 'three';
 
+export const JETON_TL = 3, BASLANGIC_TL = 10, CAY_TL = 0.25; // cepteki para 3 jetona yeter
+export const tl = (v) => `${Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',')} ₺`;
+
 export const DUNYA = { x0: -52, x1: 56, z0: -44, z1: 30 };
 
 export const GISE = { x: -13, z: 4.2, w: 7.6, d: 6.0, h: 2.75, zemin: 0.14 };
@@ -31,7 +34,14 @@ export const GISE_CAMLARI = [{ x: -20.6, z: 4.6 }, { x: -5.4, z: 4.4 }];
 export const MASALAR = [
   { x: -29, z: -21, no: 6 }, { x: -12.5, z: -25, no: 7 }, { x: -29, z: -5.5, no: 8 },
   { x: -29, z: -13 }, { x: -21, z: -26 }, { x: -4, z: -26 }, { x: 5, z: -25.5 },
-  { x: -37, z: -17 }, { x: -37, z: -8.5 }, { x: -29, z: 2.5 },
+  { x: -37, z: -17, yol: [[-27.1, -17], [-34, -17]] }, { x: -37, z: -8.5, yol: [[-27.1, -12], [-28.5, -9.3], [-34, -9.2]] }, { x: -29, z: 2.5 },
+  // batı çimenliği
+  { x: -37, z: -0.5, yol: [[-27.1, -12], [-27.1, -4], [-28.5, -1.6], [-34, -1.4]] }, { x: -36.8, z: 6.4, yol: [[-27.1, -12], [-27.4, -3], [-27.4, 3.4], [-28.8, 6], [-33.8, 6]] },
+  { x: -29.4, z: 9.8, yol: [[-27.1, -12], [-27.1, 6]] }, { x: -36.6, z: -25.4, yol: [[-27.1, -17], [-32.5, -18], [-34.4, -23.2]] },
+  // patikanın kuzeyi
+  { x: -16.8, z: -25.2, yol: [[-14.6, -20.8], [-15.2, -22.8]] }, { x: -8.3, z: -26.4, yol: [[-7.6, -20.8], [-7.6, -23.4]] }, { x: 0.6, z: -27.4, yol: [[3.9, -20.8], [2.6, -23.4]] }, { x: 11.4, z: -26, yol: [[5.2, -21.4], [8.6, -23.2]] },
+  // kırmızı parkenin kenarları
+  { x: -18.9, z: -12.2, yol: [[-12.2, -17.2], [-14, -14.6]] }, { x: -18.9, z: -2.4, yol: [[-12.2, -17.2], [-16.6, -13], [-16.9, -5]] }, { x: -5.5, z: -11, yol: [[-12.2, -17.2], [-10.6, -13.6], [-8, -10.6]] }, { x: -5.5, z: -6.8, yol: [[-12.2, -17.2], [-10.6, -13.6], [-8, -7.4]] },
 ];
 
 const P = (x, z) => new THREE.Vector3(x, 0, z);
@@ -47,12 +57,15 @@ export function patikaUzaklik(x, z) {
   for (const p of patikaNoktalar) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < m) m = d; }
   return Math.sqrt(m);
 }
+// Mini ATV ve akülü araba durağı: parke ile patika arasındaki cep
+export const MINI = { x0: -10, x1: -4.2, z0: -18.3, z1: -15.9, parkZ: -16.85, park: [-8.6, -6.9], gorevli: [-5.85, -16.35], sira: [[-5.1, -16.75], [-4.6, -16.45], [-5.2, -17.3], [-4.6, -17.1]] };
 // patikayı parkeye ve piste bağlayan kısa döşemeler
 export const BAGLANTI = [
   { x0: -13.5, x1: -10.9, z0: -18.4, z1: -15.9 },
   { x0: -3.3, x1: -1.45, z0: 3.6, z1: 7.4 },
   { x0: -5.2, x1: -3.1, z0: -3.4, z1: 1.2 },
   { x0: -3.3, x1: -1.45, z0: -3.4, z1: 3.7 },
+  { x0: MINI.x0, x1: MINI.x1, z0: MINI.z0, z1: MINI.z1 },
 ];
 export const icinde = (r, x, z, m = 0) => x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m;
 

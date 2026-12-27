@@ -152,12 +152,11 @@ export const baklavaSac = () => doku((u, v, o) => {
   o.h = h * 0.7 + c * 0.06; const k = 0.72 + h * 0.32 + (c - 0.5) * 0.3; o.r = lerp(150, 126, pas) * k; o.g = lerp(152, 84, pas) * k; o.b = lerp(156, 56, pas) * k; o.p = lerp(0.42, 0.9, pas) - h * 0.12; o.m = lerp(0.9, 0.15, pas);
 }, { boy: 512, metre: 0.7, kuvvet: 2.4, metal: true });
 
-export const dovmeBakir = () => doku((u, v, o) => {
-  const n = 14; let m1 = 9; const x = u * n, y = v * n, X = Math.floor(x), Y = Math.floor(y);
-  for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const a = ((X + i) % n + n) % n, b = ((Y + j) % n + n) % n, dx = X + i + hash(a, b) - x, dy = Y + j + hash(b + 31, a) - y; m1 = Math.min(m1, dx * dx + dy * dy); }
-  const b = n1(u, v), c = n3(u * 2, v * 2), is = smooth(0.5, 0.8, b); o.h = m1 * 0.5; const k = 0.85 + (c - 0.5) * 0.2 - is * 0.3;
-  o.r = 226 * k; o.g = lerp(136, 104, is) * k; o.b = lerp(92, 60, is) * k; o.p = 0.24 + is * 0.22 + c * 0.06; o.m = 1;
-}, { boy: 512, metre: 1, kuvvet: 1.4, metal: true });
+// Fırçalanmış sac: çevre boyunca uzanan ince çizgiler
+export const fircaliSac = (r, g, b, puruz) => doku((u, v, o) => {
+  const c = n3(u, v * 8), i = n2(u * 2, v * 16), l = n1(u, v), m = n2(u, v); o.h = c * 0.2 + i * 0.1 + l * 0.25;
+  renk(o, r, g, b, 0.9 + (c - 0.5) * 0.12 + (l - 0.5) * 0.12); o.p = clamp(puruz + (c - 0.5) * 0.08 + (m - 0.5) * 0.12); o.m = 1;
+}, { metre: 1, kuvvet: 1, metal: true });
 
 export const brandaDoku = (r, g, b) => doku((u, v, o) => {
   const c = Math.sin(u * 512 * 0.8) * Math.sin(v * 512 * 0.8), a = n1(u, v), m = n2(u, v * 2), t = n3(u, v); o.h = c * 0.04 + a * 1.6 + m * 0.4;

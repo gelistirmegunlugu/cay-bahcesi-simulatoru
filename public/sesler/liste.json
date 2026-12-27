@@ -1,1 +1,325 @@
-{}
+{
+ "adimParke": [
+  "adimParke1.mp3",
+  "adimParke2.mp3",
+  "adimParke3.mp3",
+  "adimParke4.mp3",
+  "adimParke5.mp3",
+  "adimParke6.mp3",
+  "adimParke7.mp3",
+  "adimParke8.mp3"
+ ],
+ "adimCim": [
+  "adimCim1.mp3",
+  "adimCim2.mp3",
+  "adimCim3.mp3",
+  "adimCim4.mp3",
+  "adimCim5.mp3",
+  "adimCim6.mp3",
+  "adimCim7.mp3"
+ ],
+ "adimSac": [
+  "adimSac1.mp3",
+  "adimSac2.mp3",
+  "adimSac3.mp3",
+  "adimSac4.mp3",
+  "adimSac5.mp3",
+  "adimSac6.mp3",
+  "adimSac7.mp3",
+  "adimSac8.mp3"
+ ],
+ "carpma": [
+  "carpma1.mp3",
+  "carpma2.mp3",
+  "carpma3.mp3",
+  "carpma4.mp3",
+  "carpma5.mp3"
+ ],
+ "kivilcim": [
+  "kivilcim1.mp3",
+  "kivilcim2.mp3",
+  "kivilcim3.mp3",
+  "kivilcim4.mp3",
+  "kivilcim5.mp3"
+ ],
+ "bardak": [
+  "bardak1.mp3",
+  "bardak2.mp3",
+  "bardak3.mp3",
+  "bardak4.mp3",
+  "bardak5.mp3"
+ ],
+ "motor": {
+  "dosya": [
+   "motor1.mp3"
+  ],
+  "sure": 3.05
+ },
+ "kalabalik": {
+  "dosya": [
+   "kalabalik1.mp3"
+  ],
+  "sure": 20.0
+ },
+ "semaver": {
+  "dosya": [
+   "semaver1.mp3"
+  ],
+  "sure": 10.0
+ },
+ "su": {
+  "dosya": [
+   "su1.mp3"
+  ],
+  "sure": 10.0
+ },
+ "circir": {
+  "dosya": [
+   "circir1.mp3"
+  ],
+  "sure": 12.0
+ },
+ "ruzgar": {
+  "dosya": [
+   "ruzgar1.mp3"
+  ],
+  "sure": 14.0
+ },
+ "arac": {
+  "dosya": [
+   "arac1.mp3"
+  ],
+  "sure": 6.0
+ },
+ "atv": {
+  "dosya": [
+   "atv1.mp3"
+  ],
+  "sure": 6.0
+ },
+ "akulu": {
+  "dosya": [
+   "akulu1.mp3"
+  ],
+  "sure": 6.0
+ },
+ "surtme": {
+  "dosya": [
+   "surtme1.mp3"
+  ],
+  "sure": 6.0
+ },
+ "adimAhsap": [
+  "adimAhsap1.mp3",
+  "adimAhsap2.mp3",
+  "adimAhsap3.mp3",
+  "adimAhsap4.mp3",
+  "adimAhsap5.mp3",
+  "adimAhsap6.mp3",
+  "adimAhsap7.mp3",
+  "adimAhsap8.mp3"
+ ],
+ "tufek": [
+  "tufek1.mp3"
+ ],
+ "patlama": [
+  "patlama1.mp3",
+  "patlama2.mp3",
+  "patlama3.mp3",
+  "patlama4.mp3"
+ ],
+ "kirma": [
+  "kirma1.mp3"
+ ],
+ "tahta": [
+  "tahta1.mp3",
+  "tahta2.mp3",
+  "tahta3.mp3",
+  "tahta4.mp3",
+  "tahta5.mp3"
+ ],
+ "sicrama": [
+  "sicrama1.mp3",
+  "sicrama2.mp3",
+  "sicrama3.mp3"
+ ],
+ "karistir": [
+  "karistir1.mp3",
+  "karistir2.mp3",
+  "karistir3.mp3"
+ ],
+ "hopur": [
+  "hopur1.mp3",
+  "hopur2.mp3"
+ ],
+ "yala": [
+  "yala1.mp3",
+  "yala2.mp3",
+  "yala3.mp3",
+  "yala4.mp3"
+ ],
+ "cocuk": [
+  "cocuk1.mp3",
+  "cocuk2.mp3",
+  "cocuk3.mp3",
+  "cocuk4.mp3"
+ ],
+ "para": [
+  "para1.mp3",
+  "para2.mp3",
+  "para3.mp3",
+  "para4.mp3",
+  "para5.mp3"
+ ],
+ "kus": [
+  "kus1.mp3",
+  "kus2.mp3",
+  "kus3.mp3",
+  "kus4.mp3",
+  "kus5.mp3",
+  "kus6.mp3",
+  "kus7.mp3"
+ ],
+ "duduk": [
+  "duduk1.mp3"
+ ],
+ "ciglik": [
+  "ciglik1.mp3",
+  "ciglik2.mp3"
+ ],
+ "gicir": [
+  "gicir1.mp3",
+  "gicir2.mp3",
+  "gicir3.mp3",
+  "gicir4.mp3"
+ ],
+ "dokme": {
+  "dosya": [
+   "dokme1.mp3"
+  ],
+  "sure": 1.73
+ },
+ "zil": [
+  "zil1.mp3"
+ ],
+ "korna": [
+  "korna1.mp3"
+ ],
+ "arabaKapi": [
+  "arabaKapi1.mp3",
+  "arabaKapi2.mp3",
+  "arabaKapi3.mp3"
+ ],
+ "kapi": [
+  "kapi1.mp3",
+  "kapi2.mp3"
+ ],
+ "damla": [
+  "damla1.mp3",
+  "damla2.mp3"
+ ],
+ "soz_gise": [
+  "soz/gise1.mp3",
+  "soz/gise2.mp3",
+  "soz/gise3.mp3",
+  "soz/gise4.mp3",
+  "soz/gise5.mp3",
+  "soz/gise6.mp3",
+  "soz/gise7.mp3",
+  "soz/gise8.mp3",
+  "soz/gise9.mp3"
+ ],
+ "soz_cocuk": [
+  "soz/cocuk1.mp3",
+  "soz/cocuk2.mp3",
+  "soz/cocuk3.mp3",
+  "soz/cocuk4.mp3",
+  "soz/cocuk5.mp3",
+  "soz/cocuk6.mp3",
+  "soz/cocuk7.mp3",
+  "soz/cocuk8.mp3",
+  "soz/cocuk9.mp3"
+ ],
+ "soz_cayci": [
+  "soz/cayci1.mp3",
+  "soz/cayci2.mp3",
+  "soz/cayci3.mp3",
+  "soz/cayci4.mp3",
+  "soz/cayci5.mp3",
+  "soz/cayci6.mp3",
+  "soz/cayci7.mp3"
+ ],
+ "soz_gorevli": [
+  "soz/gorevli1.mp3",
+  "soz/gorevli2.mp3",
+  "soz/gorevli3.mp3",
+  "soz/gorevli4.mp3",
+  "soz/gorevli5.mp3",
+  "soz/gorevli6.mp3",
+  "soz/gorevli7.mp3",
+  "soz/gorevli8.mp3"
+ ],
+ "soz_poligon": [
+  "soz/poligon1.mp3",
+  "soz/poligon2.mp3",
+  "soz/poligon3.mp3",
+  "soz/poligon4.mp3",
+  "soz/poligon5.mp3",
+  "soz/poligon6.mp3"
+ ],
+ "soz_havuz": [
+  "soz/havuz1.mp3",
+  "soz/havuz2.mp3",
+  "soz/havuz3.mp3",
+  "soz/havuz4.mp3",
+  "soz/havuz5.mp3"
+ ],
+ "soz_bey": [
+  "soz/bey1.mp3",
+  "soz/bey2.mp3",
+  "soz/bey3.mp3",
+  "soz/bey4.mp3",
+  "soz/bey5.mp3",
+  "soz/bey6.mp3",
+  "soz/bey7.mp3",
+  "soz/bey8.mp3",
+  "soz/bey9.mp3",
+  "soz/bey10.mp3",
+  "soz/bey11.mp3",
+  "soz/bey12.mp3",
+  "soz/bey13.mp3",
+  "soz/bey14.mp3",
+  "soz/bey15.mp3"
+ ],
+ "soz_hanim": [
+  "soz/hanim1.mp3",
+  "soz/hanim2.mp3",
+  "soz/hanim3.mp3",
+  "soz/hanim4.mp3",
+  "soz/hanim5.mp3",
+  "soz/hanim6.mp3",
+  "soz/hanim7.mp3",
+  "soz/hanim8.mp3",
+  "soz/hanim9.mp3",
+  "soz/hanim10.mp3",
+  "soz/hanim11.mp3",
+  "soz/hanim12.mp3",
+  "soz/hanim13.mp3",
+  "soz/hanim14.mp3",
+  "soz/hanim15.mp3"
+ ],
+ "soz_kiz": [
+  "soz/kiz1.mp3",
+  "soz/kiz2.mp3",
+  "soz/kiz3.mp3",
+  "soz/kiz4.mp3",
+  "soz/kiz5.mp3"
+ ],
+ "soz_adam": [
+  "soz/adam1.mp3",
+  "soz/adam2.mp3",
+  "soz/adam3.mp3",
+  "soz/adam4.mp3",
+  "soz/adam5.mp3"
+ ]
+}

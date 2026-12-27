@@ -25,7 +25,7 @@ mat.onBeforeCompile = (s) => {
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=vD<.5?.56:vD>5.5?.08:vD>3.5&&vD<4.5?.5:.9;');
 };
 const TUM = new Set(); // yakın/uzak ayrıntı düzeyi
-export function insanLod(kp) { for (const i of TUM) { i.grup.getWorldPosition(LV); const y = LV.distanceToSquared(kp) < 100; if (i.mesh.visible !== y) { i.mesh.visible = y; i.uzakM.visible = !y; } } }
+export function insanLod(kp) { for (const i of TUM) { i.grup.getWorldPosition(LV); const u = LV.distanceToSquared(kp), y = u < 100; i.uzakM.castShadow = u < 484; /* 22 m ötesinde gölge seçilmez */ if (i.mesh.visible !== y) { i.mesh.visible = y; i.uzakM.visible = !y; } } }
 const LV = new THREE.Vector3();
 
 function agirlik(g, f) { // f(x,y,z)-> [[kemik,w],[kemik,w]]
@@ -138,6 +138,16 @@ export class Insan {
     const a = -d * 0.9, on = this.cocuk ? 0.12 : 0; for (const [L, b] of [['L', 0], ['R', Math.PI]]) { const x = Math.cos(b + a) * 0.135, u = Math.sin(b + a) * 0.135; this.uzan(L, x / s, (0.735 + u * 0.58 - 0.44 + (this.cocuk ? 0.03 : -0.01)) / s + 0.85, (0.075 + 0.38 + u * 0.8 - 0.02) / s - on); }
     k.bas.rotation.y = d * 0.4;
   }
+  // mini araçta oturuş: eller gidonda ya da direksiyonda, ayaklar basamakta (ölçüler metre, oturağa göre)
+  bin(t, p, d = 0) {
+    const k = this.k, s = this.s, f = this.faz, by = (y) => y / s + 0.85; this.sifir();
+    const dy = 0.9 - by(p.ayY) - 0.09, dz = p.ayZ / s, A = 0.41, B = 0.4, u = Math.min(A + B - 0.005, Math.max(0.12, Math.hypot(dy, dz))), yon = Math.atan2(dz, dy), ust = yon + Math.acos(clamp((A * A + u * u - B * B) / (2 * A * u), -1, 1)), alt = yon - Math.acos(clamp((B * B + u * u - A * A) / (2 * B * u), -1, 1));
+    for (const [L, q] of [['L', 1], ['R', -1]]) { k['bac' + L].rotation.set(-ust, 0, q * p.ac); k['diz' + L].rotation.x = ust - alt; k['ay' + L].rotation.x = alt; }
+    for (const [L, b] of [['L', 0], ['R', Math.PI]]) { if (p.teker) { const a = b - d * 0.9; this.uzan(L, Math.cos(a) * p.teker / s, by(p.elY + Math.sin(a) * p.teker * 0.7), (p.elZ + Math.sin(a) * p.teker * 0.7) / s); } else { const q = b ? -1 : 1, a = d * 0.5; this.uzan(L, q * p.elX * Math.cos(a) / s, by(p.elY), (p.elZ - q * p.elX * Math.sin(a)) / s); } }
+    k.bas.rotation.set(0.05, d * 0.4 + Math.sin(t * 0.6 + f) * 0.16, 0);
+  }
+  // iki duruş arasında yumuşak geçiş
+  karis(a, b, w) { const l = Object.values(this.k); a(); const q = l.map(x => x.quaternion.clone()), y = this.k.kok.position.y; b(); l.forEach((x, i) => x.quaternion.copy(q[i].slerp(x.quaternion, w))); this.k.kok.position.y = lerp(y, this.k.kok.position.y, w); }
   yuru(t, h = 1, kol = 1) { const k = this.k, a = t * 5.2 * h + this.faz, s = Math.sin(a), c = Math.cos(a), g = Math.min(1, h); this.sifir(); k.kok.position.y = this.kokY - 0.018 * g + Math.abs(c) * 0.025 * g; k.bacL.rotation.x = -s * 0.5 * g; k.bacR.rotation.x = s * 0.5 * g; k.dizL.rotation.x = Math.max(0, c) * 0.85 * g + 0.06; k.dizR.rotation.x = Math.max(0, -c) * 0.85 * g + 0.06; k.ayL.rotation.x = -0.12 * s * g; k.ayR.rotation.x = 0.12 * s * g; k.kolL.rotation.set(s * 0.42 * g * kol, 0, 0.07); k.kolR.rotation.set(-s * 0.42 * g * kol, 0, -0.07); k.dirL.rotation.x = -0.25 - Math.max(0, -s) * 0.25; k.dirR.rotation.x = -0.25 - Math.max(0, s) * 0.25; k.gogus.rotation.y = s * 0.07 * g; k.kok.rotation.y = -s * 0.06 * g; }
   dur(t) { const k = this.k, f = this.faz; this.sifir(); k.gogus.rotation.x = Math.sin(t * 1.4 + f) * 0.015; k.kolL.rotation.z = 0.08; k.kolR.rotation.z = -0.08; k.dirL.rotation.x = k.dirR.rotation.x = -0.18; k.bas.rotation.y = Math.sin(t * 0.37 + f) * 0.45; k.kok.rotation.z = Math.sin(t * 0.3 + f) * 0.012; }
   dengede(t, h) { this.yuru(t, h, 0.2); const k = this.k; k.kolL.rotation.set(-0.2 + Math.sin(t * 2.1) * 0.25, 0, 1.9 + Math.sin(t * 1.7) * 0.35); k.kolR.rotation.set(-0.2 + Math.cos(t * 1.9) * 0.25, 0, -1.9 - Math.cos(t * 1.5) * 0.35); k.dirL.rotation.x = k.dirR.rotation.x = -0.35; k.bel.rotation.z = Math.sin(t * 1.3) * 0.1; }

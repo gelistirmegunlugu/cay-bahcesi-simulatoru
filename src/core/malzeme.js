@@ -18,7 +18,8 @@ export function malzemeKur() {
   S('kabuk', { ...D.kabukDoku(), roughness: 1 });
   S('sac', { ...D.sacZemin(), metalness: 1, roughness: 1 });
   S('baklava', { ...D.baklavaSac(), metalness: 1, roughness: 1 });
-  S('bakir', { ...D.dovmeBakir(), metalness: 1, roughness: 1, normalScale: v2(0.8) });
+  S('paslanmaz', { ...D.fircaliSac(208, 211, 215, 0.13), metalness: 1, roughness: 1, normalScale: v2(0.35) }); cevreYansit(M.paslanmaz, 1);
+  S('galvaniz', { ...D.fircaliSac(222, 225, 229, 0.3), metalness: 1, roughness: 1, normalScale: v2(0.35), side: THREE.DoubleSide }); cevreYansit(M.galvaniz, 0.45);
   S('kiremit', { ...D.kiremit(), roughness: 1 });
   S('beton', { ...D.betonDoku(), roughness: 1 });
   S('kaldirim', { ...D.kaldirimDoku(), roughness: 1 }); S('siva', { ...D.sivaDoku(), roughness: 1 }); S('sariPlak', { ...D.kabartmaDoku(), roughness: 1 });
@@ -45,7 +46,7 @@ export function malzemeKur() {
   camYap(M.cam, 0.05);
   M.cam.userData.golgesiz = M.arabaCam.userData.golgesiz = M.cay.userData.golgesiz = true;
   const isik = (n, c, k) => { const m = S(n, { color: 0x222222, emissive: c, emissiveIntensity: k, roughness: 0.4 }); m.userData.golgesiz = true; return m; };
-  isik('neonBeyaz', 0xeef4ff, 2.6); isik('neonKirmizi', 0xff2038, 2.6); isik('neonPembe', 0xffb08a, 2.4); isik('ampul', 0xffb45a, 1); isik('kor', 0xff5a10, 2.5);
+  isik('neonBeyaz', 0xeef4ff, 2.6); isik('neonKirmizi', 0xff2038, 2.6); isik('neonPembe', 0xffb08a, 2.4); isik('ampul', 0xffb45a, 1);
   const t = D.telOrgu(); t.repeat.setScalar(1 / 0.6);
   S('tel', { map: t, alphaTest: 0.35, transparent: false, side: THREE.DoubleSide, metalness: 0.8, roughness: 0.4 }); M.tel.userData.golgesiz = true;
   // rüzgârlı çam ibresi
@@ -60,6 +61,16 @@ export function camYap(m, taban = 0.05, kenar = 0.55) {
     { float fr = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.6); vec3 sp = totalSpecular; float l = max(sp.r, max(sp.g, sp.b));
       diffuseColor.a = clamp(${taban.toFixed(3)} + fr * ${kenar.toFixed(3)} + l * .55, 0., 1.); outgoingLight = (totalDiffuse * .35 + sp * 1.5) ; }
     #include <opaque_fragment>`); };
+}
+// Parlak sac: gökyüzü haritasında olmayan ağaç/yapı siluetlerini yansımaya dikey koyu-açık şeritler olarak katar
+export function cevreYansit(m, k) {
+  const ara = 'vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );';
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', THREE.ShaderChunk.envmap_physical_pars_fragment.replace(ara, `${ara}
+      { float a = atan(reflectVec.x, reflectVec.z), f = smoothstep(.28, .72, .5 + .3 * sin(a * 4. + .6) + .24 * sin(a * 9. + 2.1)); envMapColor.rgb *= mix(1., mix(.2, 1.7, f), ${k.toFixed(3)} * (1. - smoothstep(.45, .9, abs(reflectVec.y))));
+        envMapColor.rgb = mix(vec3(dot(envMapColor.rgb, vec3(.3, .59, .11))), envMapColor.rgb, .4) * mix(1.9, 1.2, smoothstep(-.12, .04, reflectVec.y)); }`));
+  };
+  m.customProgramCacheKey = () => 'cevreYansit' + k;
 }
 export const zamanU = { value: 0 };
 export function ruzgar(m, k) {
