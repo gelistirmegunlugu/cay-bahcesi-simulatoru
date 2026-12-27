@@ -18,6 +18,9 @@ Oyun http://localhost:5188 adresinde açılır. Yayın sürümü için `npm run 
 ## Neler var
 
 - **Harçlık:** cep boş başlar. Gişeci amcayla konuşunca çay görevi açılır, kazanılan parayla jeton alınır. Jeton 3 ₺, her oyun 1 jeton.
+- **Kayıt:** oyun kendiliğinden kaydedilir (tarayıcıda). Menüde **Devam et** kaldığın yerden, **Yeni oyun** baştan başlatır.
+- **Müşteriler:** başta iki masa doludur, diğer aileler arabayla sırayla gelir, çayını içip gider. Aynı anda en çok iki masa çay bekler.
+- **FPS:** menüden kare hızı sınırlanır (30, 60, 120, 144), istenirse sayaç gösterilir.
 - **Gişe:** jeton, çay bardakları, dondurma tezgâhı, açılan kapı.
 - **Çarpışan arabalar:** elektrikli direk ve tel, sürtünürken ve çarparken kıvılcım, 2 yapay sürücü (0, 2, 6 veya 9 yapılabilir), 2 dakikalık seans. Boş arabalar dip köşede dizili durur ama çarpınca itilir. Çarpışma gerçekçidir: ortadan vurulan araba itilir, yandan veya arka köşeden vurulan araba savrulup döner. Disko topu yerinde ama çalışmıyor. Kumanda kabinindeki telefondan müzik açılır.
 - **Havalı tüfek poligonu:** 10 atış, 7 ve üstü isabete 1 jeton hediye.
