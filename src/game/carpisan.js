@@ -30,7 +30,9 @@ export class CarpisanAlan {
   yerlestir() { for (const c of this.a) { c.m.position.set(c.x, P.hZemin, c.z); c.m.rotation.y = c.y; } }
   surucuDegis() { this.surucu = [0, 2, 6, 9][([0, 2, 6, 9].indexOf(this.surucu) + 1) % 4]; this.dagit(); return this.surucu; }
   bin(c) { this.oyuncu = c; this.dagit(); this.basla(); }
-  basla() { this.durum = 'surus'; this.sure = SEANS; this.ses.cal('zil', { pos: { x: P.x0 + 0.6, y: 2, z: P.girisZ + 3.4 }, hacim: 0.9, yakin: 6 }); }
+  basla() { this.durum = 'surus'; this.sure = SEANS; this.zil(); }
+  // seansın başında ve sonunda aynı zil çalar; önceki hâlâ çınlıyorsa kesilir, üst üste binmez
+  zil() { if (this.zilSon && this.ses.c.currentTime < this.zilBit) this.zilSon.kes(); this.zilSon = this.ses.cal('zil', { pos: { x: P.x0 + 0.6, y: 2, z: P.girisZ + 3.4 }, hacim: 0.9, yakin: 10, sabit: true }); if (this.zilSon) this.zilBit = this.ses.c.currentTime + this.zilSon.sure; }
   in() { const { x, z, y } = this.oyuncu; this.oyuncu = null; this.dagit(); return { x, z, y }; } // inilen yer; araba köşesine döner
   enYakin(x, z) { let b = null, m = 1.9; for (const c of this.a) if (!c.npc) { const d = Math.hypot(c.x - x, c.z - z); if (d < m) { m = d; b = c; } } return b; }
   uc(c) { const s = Math.sin(c.y), k = Math.cos(c.y); return [c.x - s * 0.76 + c.dx, P.hZemin + 3.04, c.z - k * 0.76 + c.dz]; }
@@ -83,7 +85,7 @@ export class CarpisanAlan {
   }
   guncelle(dt, t, giris, kam) {
     const uzak = Math.hypot(kam.x - P.cx, kam.z - P.cz) > 60; const o = this.oyuncu; if (o) { o.gaz = giris.ileri; o.don = giris.don; }
-    this.sure -= dt; if (this.sure <= 0) { if (this.durum === 'surus') { this.durum = 'mola'; this.sure = 14; this.ses.cal('duduk', { pos: { x: P.cx, y: 2.8, z: P.cz }, hacim: 0.7, yakin: 7 }); this.olay.bitti?.(!!o); } else if (!o && this.surucu) this.basla(); else this.sure = 1; }
+    this.sure -= dt; if (this.sure <= 0) { if (this.durum === 'surus') { this.durum = 'mola'; this.sure = 14; this.zil(); this.olay.bitti?.(!!o); } else if (!o && this.surucu) this.basla(); else this.sure = 1; }
     if (uzak) return; const n = Math.max(1, Math.ceil(dt / 0.0085)); for (let i = 0; i < n; i++) this.adim(dt / n);
     let hiz = 0; for (const c of this.a) {
       const v = Math.hypot(c.vx, c.vz); hiz += c === o || c.bos ? 0 : v; c.ws += (c.w - c.ws) * (1 - Math.exp(-dt * 6)); c.m.position.set(c.x, P.hZemin, c.z); c.m.rotation.set(0, c.y, c.ws * 0.012);

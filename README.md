@@ -17,7 +17,7 @@ Oyun http://localhost:5188 adresinde açılır. Yayın sürümü için `npm run 
 
 ## Neler var
 
-- **Harçlık:** cepte 10 ₺ ile başlanır, jeton 3 ₺, her oyun 1 jeton. Jetonla para bitince çay görevi başlar, bahşişle yeni jeton alınır.
+- **Harçlık:** cep boş başlar. Gişeci amcayla konuşunca çay görevi açılır, kazanılan parayla jeton alınır. Jeton 3 ₺, her oyun 1 jeton.
 - **Gişe:** jeton, çay bardakları, dondurma tezgâhı, açılan kapı.
 - **Çarpışan arabalar:** elektrikli direk ve tel, sürtünürken ve çarparken kıvılcım, 2 yapay sürücü (0, 2, 6 veya 9 yapılabilir), 2 dakikalık seans. Boş arabalar dip köşede dizili durur ama çarpınca itilir. Çarpışma gerçekçidir: ortadan vurulan araba itilir, yandan veya arka köşeden vurulan araba savrulup döner. Disko topu yerinde ama çalışmıyor. Kumanda kabinindeki telefondan müzik açılır.
 - **Havalı tüfek poligonu:** 10 atış, 7 ve üstü isabete 1 jeton hediye.
@@ -42,7 +42,7 @@ Oyun http://localhost:5188 adresinde açılır. Yayın sürümü için `npm run 
 
 ## Sesler
 
-Efektlerin ve karakter repliklerinin hepsi [ElevenLabs](https://elevenlabs.io) ile üretilmiş kayıtlardır (ücretsiz plan: ticari olmayan kullanım, ElevenLabs adı anılarak). `src/core/ses.js` yalnızca çalar, ses üretmez. Bir sesi değiştirmek için dosyayı `public/sesler/` klasörüne koyup `liste.json` içine yazın; birden çok dosya varsa her seferinde biri rastgele çalar, döngülerde `dosya` ve `sure` (sn) verilir:
+Efektler ve karakter replikleri [ElevenLabs](https://elevenlabs.io) ile üretilmiş kayıtlardır (ücretsiz plan: ticari olmayan kullanım, ElevenLabs adı anılarak). Yalnız çarpışan arabaların seans zili (`zil1.mp3`) gerçek bir zilin ölçülen tınılarından sentezlendi. `src/core/ses.js` yalnızca çalar, ses üretmez. Bir sesi değiştirmek için dosyayı `public/sesler/` klasörüne koyup `liste.json` içine yazın; birden çok dosya varsa her seferinde biri rastgele çalar, döngülerde `dosya` ve `sure` (sn) verilir:
 
 ```json
 { "carpma": ["carpma1.mp3", "carpma2.mp3"], "motor": { "dosya": ["motor1.mp3"], "sure": 3.05 } }

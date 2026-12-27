@@ -227,7 +227,8 @@
   "soz/gise6.mp3",
   "soz/gise7.mp3",
   "soz/gise8.mp3",
-  "soz/gise9.mp3"
+  "soz/gise9.mp3",
+  "soz/gise10.mp3"
  ],
  "soz_cocuk": [
   "soz/cocuk1.mp3",
@@ -289,7 +290,10 @@
   "soz/bey12.mp3",
   "soz/bey13.mp3",
   "soz/bey14.mp3",
-  "soz/bey15.mp3"
+  "soz/bey15.mp3",
+  "soz/bey16.mp3",
+  "soz/bey17.mp3",
+  "soz/bey18.mp3"
  ],
  "soz_hanim": [
   "soz/hanim1.mp3",
@@ -306,20 +310,35 @@
   "soz/hanim12.mp3",
   "soz/hanim13.mp3",
   "soz/hanim14.mp3",
-  "soz/hanim15.mp3"
+  "soz/hanim15.mp3",
+  "soz/hanim16.mp3",
+  "soz/hanim17.mp3",
+  "soz/hanim18.mp3"
  ],
  "soz_kiz": [
   "soz/kiz1.mp3",
   "soz/kiz2.mp3",
   "soz/kiz3.mp3",
   "soz/kiz4.mp3",
-  "soz/kiz5.mp3"
+  "soz/kiz5.mp3",
+  "soz/kiz6.mp3",
+  "soz/kiz7.mp3",
+  "soz/kiz8.mp3"
  ],
  "soz_adam": [
   "soz/adam1.mp3",
   "soz/adam2.mp3",
   "soz/adam3.mp3",
   "soz/adam4.mp3",
-  "soz/adam5.mp3"
+  "soz/adam5.mp3",
+  "soz/adam6.mp3",
+  "soz/adam7.mp3",
+  "soz/adam8.mp3"
+ ],
+ "soz_ben": [
+  "soz/ben1.mp3",
+  "soz/ben2.mp3",
+  "soz/ben3.mp3",
+  "soz/ben4.mp3"
  ]
 }
