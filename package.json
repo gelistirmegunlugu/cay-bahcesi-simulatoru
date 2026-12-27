@@ -1,0 +1,20 @@
+{
+  "name": "cay-bahcesi-simulatoru",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Çay Bahçesi Simülatörü - tarayıcıda çalışan 3D lunapark ve çay bahçesi oyunu",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/lobster": "^6.0.1",
+    "@fontsource/rubik": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Çay Bahçesi Simülatörü</title>
+<meta name="description" content="Çocukluğumuzun çay bahçesi: çarpışan arabalar, poligon, su balonu ve dev semaver.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M9 3h14c0 7-4 7-4 12 0 4 3 5 3 10 0 3-2 4-6 4s-6-1-6-4c0-5 3-6 3-10 0-5-4-5-4-12z' fill='%23b3202c'/></svg>">
+<link rel="stylesheet" href="/src/stil.css">
+</head>
+<body>
+<div id="sahne"></div>
+<div id="sakiz" aria-hidden="true"></div>
+<div id="karart" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="nisan"></div>
+  <div id="cuzdan"><span id="para"></span><span id="jeton"></span></div>
+  <ul id="gorev"></ul>
+  <div id="durum"></div>
+  <div id="ipucu"></div>
+  <div id="soz" role="status"></div>
+  <div id="tus"></div>
+  <canvas id="dem" width="300" height="420" hidden></canvas>
+</div>
+<main id="menu">
+  <div class="kutu">
+    <h1>Çay Bahçesi<br>Simülatörü</h1>
+    <p id="altyazi">Jetonunu al, çarpışan arabaya atla, balonları patlat, suyun üstünde yürü.</p>
+    <button id="basla" disabled>Yükleniyor… %0</button>
+    <div class="ayar">
+      <label>Görüntü <select id="kalite"><option value="yuksek">Yüksek</option><option value="orta">Orta</option><option value="dusuk">Düşük</option></select></label>
+      <label>Vakit <select id="vakit"><option value="gunduz">Öğle</option><option value="ikindi">İkindi</option><option value="gece">Akşam</option></select></label>
+    </div>
+    <dl>
+      <div><dt>W A S D</dt><dd>yürü / sür</dd></div><div><dt>Fare</dt><dd>etrafa bak</dd></div><div><dt>E, F</dt><dd>kullan</dd></div><div><dt>Shift</dt><dd>koş</dd></div>
+      <div><dt>V</dt><dd>arabada kamera</dd></div><div><dt>N</dt><dd>diğer sürücüler</dd></div><div><dt>T</dt><dd>vakti değiştir</dd></div><div><dt>M</dt><dd>sesi kapat</dd></div>
+    </dl>
+  </div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

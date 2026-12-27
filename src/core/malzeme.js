@@ -1,0 +1,76 @@
+import * as THREE from 'three';
+import * as D from './dokular.js';
+
+export const M = {};
+const S = (n, o) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); m.name = n; return (M[n] = m); };
+const F = (n, o) => { const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, ...o }); m.name = n; return (M[n] = m); };
+const v2 = (a) => new THREE.Vector2(a, a);
+
+export function malzemeKur() {
+  S('parke', { ...D.parkeDoku(), roughness: 1 });
+  S('plak', { ...D.plakDoku(), roughness: 1 });
+  S('ahsap', { ...D.ahsapDoku(150, 92, 50, { tahta: 6, metre: 1.02 }), roughness: 1 });          // gişe lambrisi
+  S('kereste', { ...D.ahsapDoku(172, 118, 70, { tahta: 4, derz: false, metre: 0.9 }), roughness: 1 });
+  S('masaTahta', { ...D.ahsapDoku(186, 128, 74, { tahta: 6, metre: 0.9, vernik: 0.42 }), roughness: 1 });
+  S('cimZemin', { ...D.cimZemin(), roughness: 1 });
+  S('asfalt', { ...D.asfaltDoku(), roughness: 1 });
+  S('toprak', { ...D.cakilToprak(), roughness: 1 });
+  S('kabuk', { ...D.kabukDoku(), roughness: 1 });
+  S('sac', { ...D.sacZemin(), metalness: 1, roughness: 1 });
+  S('baklava', { ...D.baklavaSac(), metalness: 1, roughness: 1 });
+  S('bakir', { ...D.dovmeBakir(), metalness: 1, roughness: 1, normalScale: v2(0.8) });
+  S('kiremit', { ...D.kiremit(), roughness: 1 });
+  S('beton', { ...D.betonDoku(), roughness: 1 });
+  S('kaldirim', { ...D.kaldirimDoku(), roughness: 1 }); S('siva', { ...D.sivaDoku(), roughness: 1 }); S('sariPlak', { ...D.kabartmaDoku(), roughness: 1 });
+  S('bordoBranda', { ...D.brandaDoku(134, 26, 44), roughness: 1, side: THREE.DoubleSide });
+  S('turuncuBranda', { ...D.brandaDoku(226, 84, 34), roughness: 1, side: THREE.DoubleSide, emissive: 0xff4a10, emissiveIntensity: 0.14 });
+  S('kremBranda', { ...D.brandaDoku(232, 218, 190), roughness: 1, side: THREE.DoubleSide, emissive: 0xffe8c0, emissiveIntensity: 0.08 });
+  S('maviBranda', { ...D.brandaDoku(28, 104, 196), roughness: 0.5, side: THREE.DoubleSide }); S('islak', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55 });
+  S('pvc', { ...D.pvcDoku(), roughness: 1 });
+  S('pirinc', { color: 0xd9a545, metalness: 1, roughness: 0.24 });
+  S('krom', { color: 0xc4c8cc, metalness: 1, roughness: 0.15 });
+  S('celik', { color: 0x9aa0a6, metalness: 0.9, roughness: 0.42 });
+  S('boya', { roughness: 0.48, metalness: 0.0 });                 // renk köşelerden gelir
+  S('boyaMetal', { roughness: 0.42, metalness: 0.35 });
+  S('mat', { roughness: 0.92 });
+  S('plastik', { roughness: 0.35 });
+  S('lastik', { roughness: 0.78 });
+  S('dokum', { color: 0x2c2b2a, roughness: 0.72, metalness: 0.55 });
+  S('kumas', { roughness: 0.95, side: THREE.DoubleSide });
+  S('ortu', { map: D.potikare(), roughness: 0.9 }); M.ortu.map.repeat.setScalar(1 / 0.5);
+  F('porselen', { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+  F('cam', { color: 0xffffff, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.2, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide });
+  F('arabaCam', { color: 0x11181c, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.62, envMapIntensity: 1.4 });
+  F('cay', { color: 0xa32005, roughness: 0.05, emissive: 0x7a1500, emissiveIntensity: 0.35 });
+  camYap(M.cam, 0.05);
+  M.cam.userData.golgesiz = M.arabaCam.userData.golgesiz = M.cay.userData.golgesiz = true;
+  const isik = (n, c, k) => { const m = S(n, { color: 0x222222, emissive: c, emissiveIntensity: k, roughness: 0.4 }); m.userData.golgesiz = true; return m; };
+  isik('neonBeyaz', 0xeef4ff, 2.6); isik('neonKirmizi', 0xff2038, 2.6); isik('neonPembe', 0xffb08a, 2.4); isik('ampul', 0xffb45a, 1); isik('kor', 0xff5a10, 2.5);
+  const t = D.telOrgu(); t.repeat.setScalar(1 / 0.6);
+  S('tel', { map: t, alphaTest: 0.35, transparent: false, side: THREE.DoubleSide, metalness: 0.8, roughness: 0.4 }); M.tel.userData.golgesiz = true;
+  // rüzgârlı çam ibresi
+  M.ibre = new THREE.MeshStandardMaterial({ map: D.ibreDoku(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true, name: 'ibre' });
+  M.yaprak = new THREE.MeshStandardMaterial({ map: D.yaprakDoku(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true, name: 'yaprak' });
+  M.ibre.color.setRGB(1.75, 1.95, 1.6); for (const m of [M.ibre, M.yaprak]) { ruzgar(m, 0.055); m.alphaToCoverage = true; }
+  return M;
+}
+// gerçekçi ince cam: ortası saydam, kenarı ve parlamaları görünür
+export function camYap(m, taban = 0.05, kenar = 0.55) {
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+    { float fr = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.6); vec3 sp = totalSpecular; float l = max(sp.r, max(sp.g, sp.b));
+      diffuseColor.a = clamp(${taban.toFixed(3)} + fr * ${kenar.toFixed(3)} + l * .55, 0., 1.); outgoingLight = (totalDiffuse * .35 + sp * 1.5) ; }
+    #include <opaque_fragment>`); };
+}
+export const zamanU = { value: 0 };
+export function ruzgar(m, k) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uZ = zamanU;
+    s.vertexShader = 'uniform float uZ;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec3 wp = position;
+      #ifdef USE_INSTANCING
+        wp += instanceMatrix[3].xyz;
+      #endif
+      float a = sin(uZ*1.3 + wp.x*.35 + wp.z*.4)*.6 + sin(uZ*3.1 + wp.y*1.7 + wp.x)*.4;
+      transformed.x += a*${k.toFixed(3)}*uv.y; transformed.z += a*${(k * 0.7).toFixed(3)}*uv.y; transformed.y += sin(uZ*2.3+wp.z*2.)*${(k * 0.4).toFixed(3)}*uv.y; }`);
+  };
+}
